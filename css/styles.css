@@ -1,0 +1,2382 @@
+@font-face {
+  font-family: "Apercu";
+  src: url("../fonts/apercu-regular.ttf") format("truetype");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Apercu";
+  src: url("../fonts/apercu-medium.ttf") format("truetype");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+/* only Regular and Medium are to hand, so a request for bold is served
+   by Medium rather than a synthesised weight */
+@font-face {
+  font-family: "Apercu";
+  src: url("../fonts/apercu-medium.ttf") format("truetype");
+  font-weight: 600 700; font-style: normal; font-display: swap;
+}
+
+:root {
+  --bg:          #ffffff;
+  --bg-alt:      #f4f4f4;
+  --ink:         #000000;
+  --ink-soft:    #3d3d3d;
+  --ink-faint:   #8c8c8c;
+  --rule:        #d6d6d6;
+  --accent:      #000000;
+  --accent-soft: #e0e0e0;
+
+  --serif: "Besley", "Palatino Linotype", Georgia, serif;
+  --sans:  "Apercu", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  /* the madlib cards, and nothing else, speak in a rounded hand */
+  /* the title, and only the title */
+  --title: "Averia Libre", "Besley", Georgia, serif;
+  --round: "Arial Rounded MT Bold", "Arial Rounded MT", "Helvetica Rounded", ui-rounded, var(--sans);
+  --mono:  ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --measure: 34rem;        
+  --step-gap: 90vh;       
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body { background-image: none; }
+  :root:not([data-theme="light"]) {
+    --bg:          #0d0d0d;
+    --bg-alt:      #171717;
+    --ink:         #f7f7f7;
+    --ink-soft:    #c4c4c4;
+    --ink-faint:   #7d7d7d;
+    --rule:        #333333;
+    --accent:      #ffffff;
+    --accent-soft: #2e2e2e;
+  }
+}
+:root[data-theme="dark"] body { background-image: none; }
+:root[data-theme="dark"] {
+  --bg: #0d0d0d; --bg-alt: #171717; --ink: #f7f7f7; --ink-soft: #c4c4c4;
+  --ink-faint: #7d7d7d; --rule: #333333; --accent: #ffffff; --accent-soft: #2e2e2e;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  /* the picture starts at the very top of the page, so an elastic
+     overscroll would pull it down off a bare white canvas */
+  overscroll-behavior-y: none;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  /* The whole piece sits on a sheet of paper, and the sheet travels with
+     the page rather than staying put behind it, so scrolling reads as
+     moving down a long sheet. The tile is the texture with a mirrored copy
+     of itself underneath, which is what lets it repeat down the page
+     without a seam where one sheet meets the next. */
+  background: var(--bg) url("../assets/paper-tile.jpg") top center / 100% auto repeat-y;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  /* the chapter wash fades in rather than snapping */
+  transition: background-color 900ms ease;
+}
+
+/* ---------- progress bar ---------- */
+#progress {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+  background: var(--accent); z-index: 100;
+  transition: width 80ms linear;
+}
+
+/* ---------- generic layout ---------- */
+.wrap { width: 100%; padding: 0 16px; }
+/* A prose section has no vertical margin of its own — it takes its
+   spacing from whatever it sits between, and a scrollytelling pane has
+   none to give: its padding is inside the pane, so the prose after one
+   began flush against the section boundary. */
+.scrolly + .wrap { margin-top: 9vh; }
+
+.prose {
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+.prose p { margin: 0 0 1.2em; }
+.prose p:last-child { margin-bottom: 0; }
+
+.lede { font-size: 1.18em; color: var(--ink-soft); }
+
+a { color: var(--accent); text-underline-offset: 2px; }
+
+/* ---------- title ---------- */
+/* The piece opens on a desk: the photograph runs the full width and the
+   title sits on the sheet of paper lying on it, so the first thing on
+   screen is the surface everything else is made on. */
+#title {
+  padding: 0;
+  overflow: hidden;
+}
+/* the illustration runs the full width of the screen and is as tall as
+   that makes it — taller than the viewport is fine, there is nothing to
+   letterbox and no rail down either side */
+.hero { position: relative; width: 100%; }
+.hero__img {
+  display: block;
+  width: 100%; height: auto;
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 8%, rgba(0, 0, 0, 0) 88%);
+  mask-image:
+    linear-gradient(to bottom, #000 8%, rgba(0, 0, 0, 0) 88%);
+}
+/* the type lies straight on the desk — no card under it, which is what
+   the drawing's own pale middle is already doing */
+.hero__plate {
+  /* up in the clear patch of desk below the lamp, which sits a little
+     left of the middle of the picture */
+  position: absolute; left: 46%; top: 32%;
+  transform: translate(-50%, -50%);
+  width: min(46rem, calc(100% - 2rem));
+  padding: 0;
+  text-align: center;
+  color: #fffdf7;
+}
+.hero__plate h1 {
+  font-family: var(--title);
+  font-weight: 500;
+  font-size: 2.5rem;
+  letter-spacing: 0;
+  margin: 0 0 0.3em;
+  color: #FFF4E1;
+}
+.hero__plate .byline {
+  font-size: clamp(0.85rem, 1.25vw, 1.05rem);
+  color: inherit; opacity: 0.94;
+}
+h1 {
+  font-family: var(--sans);
+  font-size: clamp(2rem, 5.2vw, 3.2rem);
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.35em;
+  text-wrap: balance;
+  text-align: center;
+}
+.byline {
+  font-family: var(--sans);
+  font-size: 1.0rem;
+  color: var(--ink-faint);
+  margin: 0;
+  text-align: center;
+}
+.scroll-cue {
+  font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--ink-faint);
+  margin-top: 4rem; display: flex; align-items: center; gap: 0.6em;
+}
+.scroll-cue::after {
+  content: ""; width: 1px; height: 28px; background: var(--rule);
+  animation: cue 2.2s ease-in-out infinite;
+}
+@keyframes cue { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .scroll-cue::after { animation: none; } }
+
+/* ---------- chapter headers ---------- */
+.chapter-open {
+  padding: 22vh 16px 10vh;
+}
+.chapter-num {
+  font-family: var(--serif); font-size: 0.78rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--accent); margin: 0 0 0.9rem;
+}
+h2 {
+  font-size: clamp(1.9rem, 5vw, 2.9rem); line-height: 1.1; font-weight: 600;
+  letter-spacing: -0.015em; margin: 0 0 0.8em; text-wrap: balance;
+}
+h3 { font-size: 1.3rem; font-weight: 600; margin: 2.4em 0 0.7em; }
+
+/* main article content styling */
+.scrolly {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+/* sticky graphic */
+.scrolly__graphic {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex; align-items: center; justify-content: center;
+  grid-column: 1; grid-row: 1;
+  z-index: 1;
+  pointer-events: none;      /* steps scroll over it; scenes re-enable per element */
+}
+.scrolly__graphic > * { pointer-events: auto; }
+/* A graphic whose height changes with the data — the senses grid is as
+   tall as the busiest column of the word on show — would otherwise be
+   re-centred on every step, and its heading would walk up and down the
+   screen. Anchoring it to the top keeps the title and the picker still
+   and lets the plot grow downward instead. */
+.scrolly--anchor .scrolly__graphic { align-items: flex-start; padding-top: 12vh; }
+
+/* scrolling steps */
+.scrolly__steps {
+  grid-column: 1; grid-row: 1;
+  position: relative; z-index: 2;
+  padding: 40vh 0 60vh;
+}
+.step {
+  max-width: 26rem;
+  margin: 0 auto var(--step-gap);
+  padding: 1.4rem 1.5rem;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  opacity: 0.35;
+  transition: opacity 300ms ease;
+}
+.step:last-child { margin-bottom: 0; }
+.step.is-active { opacity: 1; }
+.step p { margin: 0 0 1em; }
+.step p:last-child { margin-bottom: 0; }
+
+/* two-column scrolly on wide screens */
+@media (min-width: 900px) {
+  .scrolly { grid-template-columns: 1fr 26rem; gap: 0; }
+  .scrolly__graphic { grid-column: 1; }
+  .scrolly__steps  { grid-column: 2; padding: 45vh 2rem 60vh; }
+  .step { margin-left: 0; margin-right: 0; backdrop-filter: none; }
+  .scrolly--left .scrolly__graphic { grid-column: 2; }
+  .scrolly--left .scrolly__steps  { grid-column: 1; }
+}
+
+/* a scene hides its own picker when the steps are driving it; several of
+   those controls are flex rows, which beats the hidden attribute */
+[hidden] { display: none !important; }
+
+/* ---------- a figure used as a sticky graphic ----------
+   The same .fig markup as an inline figure, but it has to live inside
+   one screen: no block margins, and the whole thing is capped by the
+   viewport height so a square dial cannot grow taller than the pane. */
+/* A figure that IS the sticky pane does not carry the standalone
+   figure's 4.5rem margins: the pane's own padding already sets it off,
+   and 144px of margin inside a box exactly one screen tall is 144px the
+   plot cannot have. It was enough to push the key over the prose. */
+.scrolly__graphic .fig--sticky { margin-top: 0; margin-bottom: 0; }
+.fig--sticky {
+  margin: 0 auto;
+  width: 100%;
+  max-height: 100svh;
+  padding: 0 16px;
+}
+.fig--sticky .fig__head { margin-bottom: 0.4rem; }
+/* a stacked heading carries the picker, so it needs air under it even in
+   a sticky pane */
+.fig--sticky .fig__head--stack { margin-bottom: 2.8rem; }
+.fig--sticky figcaption { display: none; }
+
+/* ---------- overlay: steps float over a full-bleed graphic ----------
+   Used for the word-origins dial, where the graphic wants the whole
+   screen and the steps are captions laid over it. Single column at
+   every width, so the media query above never splits it. */
+.scrolly--overlay { grid-template-columns: 1fr; }
+.scrolly--overlay .scrolly__graphic,
+.scrolly--overlay .scrolly__steps { grid-column: 1; grid-row: 1; }
+.scrolly--overlay .scrolly__steps {
+  padding: 55vh 16px 70vh;
+  pointer-events: none;            /* the dial underneath stays hoverable */
+}
+.scrolly--overlay .step {
+  pointer-events: auto;
+  max-width: 23rem;
+  margin-left: auto;
+  margin-right: 0;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(7px);
+  box-shadow: 0 1px 14px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+/* a step that needs the right-hand side of the graphic clear — because it
+   has definitions pinned open over there — sits on the left instead */
+.scrolly--overlay .step--left { margin-left: 0; margin-right: auto; }
+/* the technology timeline spans the full width, so its caption cards sit in
+   the middle of the screen rather than hugging one edge */
+#tech-scrolly.scrolly--overlay .step { margin-left: auto; margin-right: auto; }
+/* the side layout uses the same card, so the two stepped sections read as
+   one device rather than two */
+.scrolly--side .step {
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(7px);
+  box-shadow: 0 1px 14px color-mix(in srgb, var(--ink) 8%, transparent);
+  border-left: 0;
+}
+/* the dial is square, so its width is really a height budget: take the whole
+   viewport bar the figure's own heading and a little breathing room */
+/* the figure runs the full width so the heading, the colour key and the
+   dial all hang off the same left edge; the wheel itself is what gets
+   capped, since its width is really a height budget */
+.scrolly--overlay .fig--sticky { max-width: none; padding: 0 1.1rem; }
+.scrolly--overlay .dial {
+  max-width: min(80rem, calc(100svh - 7.5rem));
+  margin-inline: auto;
+}
+/* unrolled, the figure is a wide stack rather than a square, so the height
+   budget that caps the wheel does not apply. It sits between the buttons
+   on the left and the step cards on the right, instead of centred under
+   them. */
+/* the doubled class beats the wheel's own max-width, which is a height
+   budget for a square and means nothing to a wide stack */
+.scrolly--overlay .dial.dial--stack { max-width: none; margin: 0 1rem; }
+@media (min-width: 900px) {
+  /* it runs on under the step cards: the right end of the timeline is the
+     recent decades, where the words cluster, so the width is worth more
+     than the clearance */
+  .scrolly--overlay .dial.dial--stack { margin: 0 10rem 0 13rem; }
+}
+/* the box holds the wheel's height (set on the element); the short stack
+   sits in the middle of it rather than at the top */
+.dial--stack { align-items: center; }
+/* the dial stays centred in the viewport at every width; the step cards are
+   translucent and sit over it, which is the point of this layout */
+/* the dial keeps its shape while a step pins a handful of spokes: the rest
+   stay faintly visible rather than dropping out of the picture */
+.scrolly .spoke.is-back { opacity: 0.16; }
+
+/* two domains inked at once: the words carrying both are the lens of the
+   Venn, so their names are set in full while the rest stay faint */
+.spoke__label { transition: opacity 200ms ease; }
+.dial__spokes:has(.spoke--both) .spoke:not(.spoke--both) .spoke__label {
+  opacity: 0.35;
+}
+.spoke--both .spoke__label { fill: var(--ink); font-weight: 500; }
+
+/* ---------- the technologies, offered down the left ---------- */
+.tech-pick {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 0.35rem; margin: 0 0 0.9rem;
+  font-family: var(--sans);
+}
+.tech-pick__btn, .tech-pick__back {
+  font-family: var(--sans); font-size: 0.82rem; color: var(--ink);
+  background: var(--bg); border: 1.4px solid var(--ink);
+  border-radius: 0; padding: 0.3rem 0.65rem; cursor: pointer;
+  text-align: left; white-space: nowrap;
+}
+.tech-pick__btn[aria-pressed="true"] {
+  background: var(--hl-pink); border-color: var(--catink-arts);
+  color: var(--catink-arts);
+}
+.tech-pick__year { color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.tech-pick__btn[aria-pressed="true"] .tech-pick__year { color: inherit; }
+.tech-pick__back {
+  border-style: dashed; color: var(--ink-soft); margin-top: 0.2rem;
+}
+.tech-pick__btn:focus-visible, .tech-pick__back:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+/* Wide enough and the heading and the colour key are already pinned to the
+   empty margin left of the wheel; the buttons are pinned under them, at a
+   height of their own. Nothing here is stacked in flow, so opening a
+   technology — which adds a button and changes the chart's height — moves
+   neither the key nor the buttons. */
+@media (min-width: 1100px) {
+  .scrolly--overlay .tech-pick {
+    position: absolute; top: 10.4rem; left: 1.1rem;
+    margin: 0; z-index: 2; max-width: 15rem;
+  }
+}
+
+/* ---------- the wheel unrolled: one timeline per word ---------- */
+.stack__grid line { stroke: var(--ring-track); stroke-width: 1; }
+.stack__name {
+  font-family: var(--sans); font-size: 0.82rem; fill: var(--ink);
+}
+/* everything after the invention, held back in grey: the colour on this
+   chart belongs to the inked senses, so the band must not compete with it */
+.stack__since { fill: color-mix(in srgb, var(--ink) 4.5%, transparent); }
+/* the year the thing was actually built, carried down every row */
+.event__rule {
+  stroke: var(--ink-soft); stroke-width: 1.4; stroke-dasharray: 4 3;
+}
+.stack__row .spoke__marks .sense-sq { pointer-events: none; }
+.stack__row .spoke__marks--hl .sense-sq { pointer-events: auto; cursor: pointer; }
+
+/* the key: two discs that mix where they meet, under the dial and on
+   the way out to the palette */
+.dial-venn {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 0.15rem; margin: 0.9rem 0 0.2rem;
+  font-family: var(--sans);
+}
+.venn__row { display: flex; align-items: center; gap: 0.7rem; }
+/* sized here, and specific enough to beat `.vis-host svg { width: 100% }` */
+.dial-venn .venn__svg {
+  display: block; overflow: visible; flex: none; width: 104px; height: 68px;
+}
+/* The second disc is the slot: a colour is dropped into the same circle
+   that then shows the overlap, so there is no separate box to aim at. */
+.venn__slot {
+  position: relative; display: inline-flex; flex: none;
+  padding: 3px; border-radius: 999px;
+  cursor: copy;
+}
+.venn__slot:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* nothing grows when a colour is dragged over: the ring going solid
+   below is the whole of the answer */
+/* the ring waiting to be filled */
+.venn__disc--empty {
+  fill: none;
+  stroke: var(--ink-faint); stroke-width: 1.4; stroke-dasharray: 4 4;
+}
+.venn__slot.is-over .venn__disc--empty { stroke: var(--ink); stroke-dasharray: none; }
+/* A filled slot wears its × the whole time it is filled: a control that
+   only appears on hover is a control a reader never learns about, and
+   taking a circle back out is the whole point of the dial. */
+.venn__clear {
+  position: absolute; top: -2px; right: -4px;
+  width: 1.05rem; height: 1.05rem; line-height: 1;
+  display: none; align-items: center; justify-content: center;
+  font-family: var(--sans); font-size: 0.8rem;
+  background: none; color: var(--ink-faint);
+  border: 0;
+  padding: 0; cursor: pointer;
+  transition: color 120ms linear;
+}
+.venn__slot.is-filled .venn__clear,
+.venn__slot:focus-within .venn__clear { display: inline-flex; }
+.venn__slot.is-filled:hover .venn__clear,
+.venn__clear:hover { color: var(--ink); }
+.venn__name { font-size: 1rem; white-space: nowrap; }
+/* the second name is drawn whether or not the slot is filled, so that
+   filling it adds no line and nothing below the key shifts */
+.venn__name--second { min-height: 1.3em; }
+/* the ask is a standing instruction, not the third item in the row: it
+   sits under the key and stays put whether or not a colour is down */
+.venn__name--ask {
+  white-space: normal;
+  margin-top: 0.45rem;
+  max-width: min(22rem, 30vw);
+  color: var(--ink-faint); font-size: 0.8rem;
+  line-height: 1.4; text-wrap: pretty;
+}
+.venn__disc {
+  mix-blend-mode: multiply; opacity: 0.85;
+  transform-box: fill-box; transform-origin: center;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .venn__disc { mix-blend-mode: screen; }
+}
+:root[data-theme="dark"] .venn__disc { mix-blend-mode: screen; }
+/* The key holds still. It used to draw itself in on every step and
+   again on every change of colour, which put motion right beside the
+   dial the reader is trying to read. */
+
+/* a dated event a step names, drawn as a ring at its own year */
+.event__ring {
+  stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.45;
+}
+.event__lead { stroke: var(--ink); stroke-width: 1; opacity: 0.3; }
+.event__label {
+  font-family: var(--sans); font-size: 0.68rem; fill: var(--ink);
+  paint-order: stroke; stroke: var(--bg); stroke-width: 3px;
+}
+
+@media (max-width: 899px) {
+  /* on a phone the dial is behind the card rather than beside it, so
+     pull the ink back a little and let the step sit centred */
+  .scrolly--overlay .scrolly__graphic { opacity: 0.5; }
+  .scrolly--overlay .step { margin-left: auto; margin-right: auto; }
+}
+
+/* ---------- side by side: steps on the left, graphic sticky on the right ----------
+   The split starts well below the 900px the other scrollies use, because
+   this section only reads as two voices when the steps sit beside them
+   rather than on top of them. */
+@media (min-width: 700px) {
+  .scrolly--side { grid-template-columns: 17rem minmax(0, 1fr); }
+  .scrolly--side .scrolly__steps { grid-column: 1; padding: 45vh 1rem 60vh; }
+  .scrolly--side .scrolly__graphic { grid-column: 2; justify-content: flex-end; padding: 0 1rem; }
+  /* the card stays at every width; only its measure changes */
+  .scrolly--side .step {
+    max-width: none; margin-left: 0; margin-right: 0;
+    border: 0;
+    font-size: 0.95rem;
+  }
+}
+@media (min-width: 900px) {
+  .scrolly--side { grid-template-columns: 21rem minmax(0, 1fr); }
+  .scrolly--side .scrolly__graphic { padding: 0 1.5rem; }
+  .scrolly--side .scrolly__steps { padding: 45vh 1.5rem 60vh; }
+  .scrolly--side .step { font-size: 1rem; }
+}
+@media (min-width: 1280px) {
+  .scrolly--side { grid-template-columns: 22rem minmax(0, 1fr); }
+}
+
+/* the decade columns want width; inside a sticky pane, take what there is */
+.scrolly--side .fig--sticky { max-width: 72rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .step { transition: none; }
+}
+
+/* ---------- vis placeholders ---------- */
+.vis {
+  width: min(100%, 60rem);
+  height: min(78vh, 640px);
+  margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+}
+.vis-placeholder {
+  width: 100%; height: 100%;
+  border: 1px dashed var(--rule);
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(45deg,
+      transparent 0 14px,
+      color-mix(in srgb, var(--rule) 30%, transparent) 14px 15px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.5rem; text-align: center; padding: 2rem;
+}
+.vis-placeholder__name {
+  font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--accent);
+}
+.vis-placeholder__desc {
+  font-family: var(--serif); font-size: 0.85rem; color: var(--ink-faint);
+  max-width: 28rem; line-height: 1.5;
+}
+.vis-placeholder__state {
+  font-family: var(--mono); font-size: 0.72rem; color: var(--ink-soft);
+  border: 1px solid var(--rule); border-radius: 0; padding: 0.2em 0.8em;
+  margin-top: 0.4rem;
+}
+
+/* inline (non-sticky) figure */
+.figure { margin: 4rem auto; max-width: 100% }
+.figure .vis { height: min(60vh, 520px); }
+.figure figcaption {
+  font-family: var(--serif); font-size: 0.82rem; color: var(--ink-faint);
+  max-width: var(--measure); margin: 1rem auto 0; line-height: 1.5;
+}
+
+/* ---------- prompt / fill-in-the-blank ---------- */
+.fill-in {
+  margin: 2.5rem auto; max-width: var(--measure);
+  padding: 1.6rem 1.8rem;
+  background: var(--bg-alt); border-left: 2px solid var(--accent);
+  font-size: 1.1rem; line-height: 1.9;
+}
+.blank {
+  display: inline-block; min-width: 7ch;
+  border-bottom: 1.5px solid var(--ink);
+  text-align: center; color: var(--ink);
+}
+
+/* ---------- pull quote ---------- */
+.pull {
+  max-width: 44rem; margin: 5rem auto; padding: 0 16px;
+  font-size: clamp(1.4rem, 3.4vw, 2rem); line-height: 1.35;
+  color: var(--ink-soft); text-wrap: balance;
+}
+
+/* ---------- footnotes ---------- */
+.fn {
+  font-family: var(--serif); font-size: 0.7em; vertical-align: super;
+  text-decoration: none; color: var(--accent); padding: 0 0.15em;
+}
+
+/* ---------- footer ---------- */
+#backmatter {
+  border-top: 1px solid var(--rule);
+  margin-top: 12vh; 
+  padding: 6rem 16px 10rem;
+  background: var(--bg-alt);
+}
+#backmatter .prose { max-width: 42rem; }
+details.disclosure {
+  border-top: 1px solid var(--rule);
+}
+details.disclosure:last-of-type { border-bottom: 1px solid var(--rule); }
+details.disclosure > summary {
+  list-style: none; cursor: pointer; display: block; padding: 1.3rem 0;
+}
+details.disclosure > summary::-webkit-details-marker { display: none; }
+.disclosure__row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  font-family: var(--sans); font-size: 0.92rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--ink);
+}
+.disclosure__row::after {
+  content: "+"; font-family: var(--mono); font-size: 1.15rem; color: var(--accent); line-height: 1;
+}
+details.disclosure[open] .disclosure__row::after { content: "\2013"; }
+details.disclosure[open] .disclosure__row { margin-bottom: 0.2rem; }
+
+/* truncated preview, shown only while closed */
+.disclosure__preview {
+  font-family: var(--sans);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--ink-faint);
+  margin-top: 0.7rem;
+}
+details.disclosure[open] .disclosure__preview { display: none; }
+
+.disclosure__body {
+  font-size: 0.95rem; 
+  color: var(--ink-soft);
+  padding: 0.4rem 0 2.2rem;
+  font-size: 0.85rem;
+  font-family: var(--sans);
+}
+.disclosure__body ul { padding-left: 1.2em; }
+.disclosure__body li { margin-bottom: 0.5em; }
+/* ---------- a word in the prose that opens a note ----------
+   The control has to read as part of the sentence it sits in, so it
+   takes the prose's own face and size and is marked only by the rule
+   under it — a dotted one, since a solid underline in running text is
+   a link and this goes nowhere. */
+.reveal {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.reveal:hover { text-decoration-color: var(--ink); }
+.reveal:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* the note itself: smaller than the prose, set in the sans so it reads
+   as apparatus rather than as more of the argument */
+.sidenote {
+  margin: 0.9rem 0 1.4rem;
+  padding: 0.9rem 0 0.2rem 1rem;
+  border-left: 2px solid var(--rule);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.sidenote p { margin: 0 0 0.7em; font-size: inherit; line-height: inherit; }
+.sidenote p:last-child { margin-bottom: 0; }
+
+/* the category list: eight groups, each over the USAS fields folded into
+   it. The group names carry the weight and the fields hang under them in
+   a tighter line, so the eight read first and the twenty second.
+
+   Set in columns rather than one tall stack: it is a reference table, not
+   a passage, and twenty-eight lines running down the page is a scroll the
+   reader has to make before the argument resumes. Three where there is
+   room for three, fewer where there is not — the count falls out of the
+   14rem minimum, so the longest field name is never squeezed. */
+.codelist,
+.codelist ul { margin: 0; padding: 0; list-style: none; }
+.codelist {
+  columns: 14rem 3;
+  column-gap: 1.8rem;
+}
+/* a group and its fields are one object; they never break across a column */
+.codelist > li {
+  margin-bottom: 0.8em;
+  break-inside: avoid;
+  page-break-inside: avoid;       /* for the browsers that still want it */
+}
+.codelist > li:last-child { margin-bottom: 0; }
+.codelist > li > strong { font-weight: 500; color: var(--ink); }
+.codelist ul {
+  margin-top: 0.1em;
+  padding-left: 0.9em;
+  border-left: 1px solid var(--rule);
+  font-size: 0.94em;
+  line-height: 1.5;
+  color: var(--ink-faint);
+}
+
+/* The note is apparatus, not prose, so on a wide screen it is allowed out
+   past the measure the paragraphs are set to — which is what gives the
+   three columns room to be three. */
+@media (min-width: 62rem) {
+  .sidenote { margin-inline: -7rem; }
+}
+.sidenote.is-shut { display: none; }
+/* the way out of a long note, at the end of it where the reader finishes */
+.sidenote__close {
+  display: block;
+  margin: 1rem 0 0 auto;
+  padding: 0.3em 0.75em;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--bg);
+  font-family: var(--sans);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.sidenote__close:hover { border-color: var(--ink); color: var(--ink); }
+.sidenote__close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.disclosure__body ol.refs { font-size: 0.88rem; }
+.disclosure__body ol.refs li { margin-bottom: 0.9em; }
+
+.colophon {
+  font-family: var(--sans); font-size: 0.78rem; color: var(--ink-faint);
+  margin-top: 4rem; line-height: 1.7;
+}
+
+/* ---------- utilities ---------- */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+/* a break in the argument, kept as space rather than drawn as a rule */
+hr.divider {
+  border: 0;
+  max-width: 6rem; margin: 7rem auto;
+}
+
+/* ---------- drafting markers (remove when prose is finished) ---------- */
+.todo {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  color: var(--ink);
+  background: var(--accent-soft);
+  padding: 0 0.35em;
+  border-radius: 0;
+}
+
+.disclosure__body h3 {
+  font-size: 0.95rem; font-weight: 500; color: var(--ink);
+  margin: 2.4em 0 0.6em;
+  font-family: var(--sans);
+}
+.disclosure__body > h3:first-child { margin-top: 0.6em; }
+
+.disclosure__body p {
+  font-size: 0.85rem;
+  font-family: var(--sans);
+}
+
+
+
+:root {
+  /* highlight colors */
+  --hl-pink:   #FFBBED;
+  --hl-blue:   #b9c2f7;
+  --hl-green:  #d6f79a;
+  --hl-purple: #d9b8fb;
+  --hl-yellow: #ffe08a;
+  --hl-orange: #ffc98a;
+  --hl-red:    #ff9d94;
+  --hl-teal:   #a9ead8;
+  --hl-gray:   #3c3c3c;
+
+  /* the two ends of the human / machine scale: the page's one pink, and
+     the grey that stands for the machine */
+  --ag-machine: #3c3c3c;
+  --ag-human:   var(--hl-pink);
+
+  /* word sense / category color coding */
+  /* the subject of the whole piece, so it is the most chromatic fill in
+     the set — but a pastel like the rest of them. Full magenta shouted
+     over every other mark on the page; the highlighter pink it started
+     as disappeared among them. This sits between the two. */
+  --cat-arts:    #ff8fd4;
+  /* pushed round towards blue, away from the green end: it was reading
+     as a third green beside trade's lime and the new body green */
+  --cat-stage:   #9fe2ea;
+  --cat-science: var(--hl-blue);
+  --cat-language: var(--hl-orange);
+  --cat-society: var(--hl-red);
+  --cat-tech:    var(--hl-purple);
+  --cat-trade:   var(--hl-green);
+  /* green, not another warm pastel: the pale yellow this used to be sat
+     right beside the orange of written language and the two marks could
+     not be told apart. A pastel mint, far enough round from trade's
+     yellow-lime and from the cyan of entertainment to stay its own. */
+  --cat-body:    #92e8b4;
+
+  /* the same categories as text: the fills are highlighter pastels and
+     unreadable at type size, so a label uses the darker ink instead */
+  --catink-arts:     #a3007d;
+  --catink-stage:    #05707f;
+  --catink-science:  #2b2bb8;
+  --catink-language: #a34a00;
+  --catink-society:  #b23026;
+  --catink-tech:     #6a1fb8;
+  --catink-trade:    #4a8a16;
+  --catink-body:     #1f6b45;
+  --cat-null:    #e9e9e9;
+  --cat-other:   var(--cat-null);
+
+  --chapter-1: var(--hl-pink);
+  --chapter-2: var(--hl-orange);
+  --chapter-3: var(--hl-green);
+  --chapter-4: var(--hl-blue);
+
+  --figure-max: 56rem;
+  --note-w: 10rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --cat-null: #262626; }
+}
+:root[data-theme="dark"] { --cat-null: #262626; }
+
+/* ---------- word chips (the highlighted terms) ---------- */
+.chip {
+  display: inline-block;
+  font-family: var(--sans);
+  font-size: 0.9em;
+  line-height: 1.35;
+  padding: 0.12em 0.42em;
+  background: var(--bg-alt);
+  color: var(--ink);
+  white-space: nowrap;
+  font-weight: 500;
+}
+.chip--pink   { background: var(--hl-pink); color: #840065; }
+.chip--blue   { background: var(--hl-blue); color: #3333ff; }
+.chip--green  { background: var(--hl-green); color: #65d933; }
+.chip--purple { background: var(--hl-purple); color: #8d2ff2; }
+.chip--yellow { background: var(--hl-yellow); color: #e6aa04; }
+.chip--orange { background: var(--hl-orange); color: #f37100; }
+.chip--teal   { background: var(--hl-teal); color: #03b0b0; }
+.chip--gray   { background: var(--hl-gray); color: #dcdcdc; }
+.chip--machine  { background: var(--hl-gray); color: #ffffff; } /*  used to emphasize chips related to machines, ai etc */
+.chip--is-on  { outline: 1.5px solid var(--ink); }
+
+/* a placeholder the draft still carries, marked so it cannot be
+   mistaken for finished copy */
+.todo {
+  background: color-mix(in srgb, var(--hl-yellow) 70%, transparent);
+  padding: 0 0.22em; border-radius: 2px;
+}
+/* the comparison a step is making, said before the step says why */
+.step__lead {
+  font-family: var(--sans); font-size: 0.78rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 0.45rem;
+}
+
+/* ---------- section marks ---------- */
+.section-mark {
+  font-family: var(--serif); 
+  font-weight: 600;
+  font-size: 1.8rem; 
+  text-align: center;
+  margin: 0 auto 4rem; 
+  width: fit-content;
+  padding: 0.18em 0.5em; 
+  color: var(--ink);
+}
+
+/* ---------- intro mad-libs: a deck of cards ----------
+   One card at a time, lying on the page with the rest of the deck showing
+   behind it. The sentence runs across the top, the illustration sits under
+   it, and answering the blank turns the card over: the drawing fades out
+   and the frequency plot for that blank fades in where it was. */
+.madlib {
+  --card-w: min(40rem, 100%);
+  max-width: var(--card-w);
+  margin: 3rem auto 4rem;
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 1.1rem;
+}
+.madlib__deck {
+  position: relative;
+  width: 100%;
+  /* the cards are stacked on top of one another, so the deck needs a
+     height of its own; the aspect is the card image's */
+  aspect-ratio: 845 / 549;
+  min-height: 18rem;
+}
+/* the cards still to come, offset behind the one in play */
+.madlib__deck::before,
+.madlib__deck::after {
+  content: ""; position: absolute; inset: 0;
+  background: var(--bg);
+  /* no edge on the sheets — the drop shadow is what separates them from
+     the page and from one another */
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--ink) 16%, transparent);
+  transition: opacity 300ms ease;
+}
+/* the deeper card shows only while two are still to come */
+.madlib__deck::before {
+  transform: translate(13px, 12px) rotate(2.6deg); z-index: 0;
+  opacity: clamp(0, calc(var(--deck-left, 2) - 1), 1);
+}
+.madlib__deck::after {
+  transform: translate(6px, 6px) rotate(-1.6deg); z-index: 1;
+  opacity: clamp(0, var(--deck-left, 2), 1);
+}
+
+.madlib__card {
+  position: absolute; inset: 0; z-index: 2;
+  background: var(--bg);
+  box-shadow: 0 3px 20px color-mix(in srgb, var(--ink) 17%, transparent);
+  padding: clamp(1.2rem, 3.5vw, 2rem);
+  display: none;
+  flex-direction: column; align-items: center;
+  --row-accent: var(--hl-pink);
+}
+.madlib__card.is-on { display: flex; animation: deal 320ms ease both; }
+@keyframes deal {
+  from { opacity: 0; transform: translate(8px, 8px) rotate(1deg); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .madlib__card.is-on { animation: none; }
+}
+.madlib__card[data-accent="blue"]   { --row-accent: var(--hl-blue); }
+.madlib__card[data-accent="orange"] { --row-accent: var(--hl-orange); }
+.madlib__card[data-accent="green"]  { --row-accent: var(--hl-green); }
+
+/* the cards are the one place the piece speaks in a rounded hand */
+.madlib__line {
+  font-family: var(--round);
+  margin: 0; display: flex; align-items: center; justify-content: center;
+  flex-wrap: wrap;
+  /* the rounded face sets tight, so the words need the air put back */
+  gap: 0.5rem 0.85rem;
+  font-size: clamp(1.1rem, 3.2vw, 1.6rem);
+  line-height: 1.5;
+  word-spacing: 0.08em;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+.madlib__answer {
+  font-family: var(--round);
+  font-size: 0.8em;
+  /* the rounded face is wide, so the blank has to be wider than the
+     letter count suggests or a long verb is clipped in it */
+  width: 11ch;
+  text-align: center;
+  padding: 0.35em 0.6em;
+  border: 0;
+  border-bottom: 1px dashed var(--ink);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink);
+  font-weight: 500;
+  transition: background-color 260ms ease, color 260ms ease;
+}
+.madlib__answer:focus { outline: 1.5px solid var(--ink); outline-offset: 1px; }
+.madlib__answer.is-known {
+  background: var(--row-accent); color: #1a1a1a; border-bottom-color: transparent;
+}
+.madlib__answer.is-unknown {
+  background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink-soft);
+  border-bottom-style: dashed; border-bottom-color: var(--ink-faint);
+}
+@media (prefers-reduced-motion: reduce) { .madlib__answer { transition: none; } }
+
+/* the illustration and the plot occupy the same place on the card, and
+   the answer swaps one for the other */
+.madlib__stage {
+  position: relative; flex: 1; width: 100%;
+  min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 0.6rem;
+}
+.madlib__illo {
+  max-width: 100%; max-height: 100%;
+  object-fit: contain;
+  opacity: 1; filter: grayscale(0);
+  transition: opacity 420ms ease, filter 420ms ease;
+}
+/* The drawing does not leave: it drops back to a watermark the plot is
+   drawn over, so the card still shows who is doing the making — and it
+   loses its colour on the way down, so nothing of it competes with the
+   line. */
+.madlib__card.is-answered .madlib__illo {
+  opacity: 0.14; filter: grayscale(1);
+}
+.madlib__spark {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0.4rem;
+  opacity: 0; transition: opacity 420ms ease 120ms;
+  pointer-events: none;
+}
+.madlib__card.is-answered .madlib__spark.is-on { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .madlib__illo, .madlib__spark { transition: none; }
+}
+
+/* the arrows stand off the deck, left and right, the way they would be
+   pencilled in beside a card: a word, and a sweep under it */
+.madlib__arrow {
+  position: absolute;
+  top: 46%;
+  transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center;
+  width: 4.4rem;
+  background: none; color: var(--ink);
+  border: 0; padding: 0; cursor: pointer;
+  transition: opacity 180ms ease, translate 180ms ease;
+}
+.madlib__arrow--back { left: calc(-4.4rem - clamp(0.6rem, 2vw, 1.6rem)); }
+.madlib__arrow--next { right: calc(-4.4rem - clamp(0.6rem, 2vw, 1.6rem)); }
+/* the drawn arrow is carried as a mask rather than an image, so it
+   takes the button's own colour — faint when there is nowhere to go,
+   accent on the card that opens the rest of the page */
+.madlib__arrowmark {
+  display: block;
+  width: 100%; aspect-ratio: 89 / 48;
+  background: currentColor;
+  -webkit-mask: url("../assets/arrow.svg") center / contain no-repeat;
+  mask: url("../assets/arrow.svg") center / contain no-repeat;
+}
+/* the drawing points left, which is Back; Next is the same hand, mirrored */
+.madlib__arrow--next .madlib__arrowmark { transform: scaleX(-1); }
+.madlib__arrow--next:hover:not(:disabled) { translate: 3px 0; }
+.madlib__arrow--back:hover:not(:disabled) { translate: -3px 0; }
+.madlib__arrow:disabled { opacity: 0.18; cursor: default; }
+.madlib__arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+/* on a narrow screen there is no room beside the card, so they sit in a
+   row under it */
+@media (max-width: 760px) {
+  .madlib__arrow { position: static; transform: none; width: 3.4rem; }
+  .madlib__arrow--back, .madlib__arrow--next { left: auto; right: auto; }
+  .madlib__arrow--back { order: 0; }
+  .madlib__arrow--next { order: 1; }
+  .madlib { flex-flow: row wrap; justify-content: center; gap: 1.6rem; }
+  .madlib__deck { order: -1; flex: 0 0 100%; }
+}
+.madlib__arrow--go:not(:disabled) { color: var(--accent); }
+.madlib__skip {
+  font-family: var(--sans); font-size: 0.78rem; color: var(--ink-faint);
+  background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+  align-self: center;
+  margin-top: 0.9rem;
+}
+.madlib__skip:hover { color: var(--ink); }
+
+/* the plot drawn on the back of the card */
+/* the plot scales with the card, text and all, rather than stretching */
+.spark__svg { display: block; overflow: visible; width: 92%; height: auto; }
+.spark__base { fill: var(--rule); }
+.spark__line {
+  fill: none; stroke-width: 1.2;
+  stroke-linejoin: round; stroke-linecap: round;
+}
+.spark__line--alt { stroke: var(--rule); transition: stroke 140ms ease; }
+.spark__line--me  { stroke: var(--row-accent); stroke-width: 2.6; }
+.spark__tag--me { fill: var(--ink); opacity: 1; font-weight: 500; }
+.spark__dot { fill: var(--row-accent); }
+.spark__hit {
+  fill: none; stroke: transparent; stroke-width: 10; cursor: default;
+  pointer-events: stroke;
+}
+/* the plot fills the card, so there is room to name every line outright
+   rather than making the reader hunt for them with the pointer */
+.spark__tag {
+  font-family: var(--sans); font-size: 0.66rem;
+  fill: var(--ink-soft); opacity: 0.8;
+  paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round;
+  pointer-events: none; transition: opacity 120ms ease;
+}
+.spark__series:hover .spark__tag { opacity: 1; fill: var(--ink); }
+.spark__series:hover .spark__line--alt { stroke: var(--ink-soft); }
+.spark__series:hover { isolation: isolate; }
+.spark__val {
+  font-family: var(--sans); font-size: 0.82rem; line-height: 1.1;
+  color: var(--ink-soft); white-space: nowrap;
+}
+.spark__val--none { color: var(--ink-faint); font-size: 0.74rem; white-space: normal; }
+/* the years under the rule: a scale, not a label, so they sit back */
+.spark__tick { stroke: var(--ink-faint); stroke-width: 1; }
+/* the same years run up behind the lines, faint enough to read through */
+.spark__grid { stroke: var(--rule); stroke-width: 1; opacity: 0.7; }
+.spark__year {
+  font-family: var(--sans); font-size: 0.6rem;
+  fill: var(--ink-faint);
+}
+/* where the numbers come from, set small under the plot */
+.spark__cap {
+  margin: 0; max-width: 30rem;
+  font-family: var(--sans); font-size: 0.64rem; line-height: 1.4;
+  color: var(--ink-faint); text-align: center; text-wrap: pretty;
+}
+
+/* ---------- figures ---------- */
+.fig {
+  max-width: var(--figure-max);
+  margin: 4.5rem auto;
+  padding: 0 16px;
+  position: relative;
+}
+/* a figure that wants more of the screen than the usual measure */
+.fig--wide { max-width: min(96rem, 94vw); }
+/* …and one that wants the whole of it, edge to edge. Only the plot runs
+   the full width; the heading and the source note keep a readable measure. */
+.fig--bleed { max-width: none; padding: 0; }
+.fig--bleed .fig__head,
+.fig--bleed .fig__sub,
+.fig--bleed figcaption {
+  max-width: min(96rem, 94vw); margin-left: auto; margin-right: auto;
+  padding: 0 16px;
+}
+
+.fig__head {
+  display: flex; 
+  align-items: center;
+  justify-content: center;
+  gap: 1rem; 
+  margin-bottom: 0.6rem;
+}
+/* title, then whatever the figure puts in the middle, then the source —
+   one centred stack rather than a row */
+.fig__head--stack {
+  flex-direction: column; gap: 0.1rem; text-align: center;
+  /* air between the heading and the chart under it */
+  margin-bottom: 2.8rem;
+}
+.fig__head--stack .fig__title { text-align: center; }
+/* the source line is pushed right in the default row layout; in the stack
+   it belongs under the picker, centred like everything else */
+.fig__head--stack .fig__source { margin-left: 0; }
+/* the instruction carries the standalone subtitle's 1rem bottom margin,
+   which opened a gap between it and the source and broke the heading
+   into two pieces. In the stack the three lines are one block. */
+.fig__head--stack .fig__sub { margin: 0; }
+.fig__title {
+  font-family: var(--sans); 
+  font-weight: 500; 
+  /* the size the question over the ngram chart was already using: at
+     0.95rem the other titles read as captions next to it */
+  font-size: 1.12rem; 
+  margin: 0;
+  text-align: center; 
+}
+.fig__source {
+  font-family: var(--sans); font-size: 0.72rem; color: var(--ink-faint);
+  margin-left: auto; white-space: nowrap;
+}
+
+/* the last line of the piece: who made it and what for, set quieter than
+   the methods it follows */
+.colophon {
+  margin-top: 2.2rem; padding-top: 1.1rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--sans); font-size: 0.78rem; color: var(--ink-faint);
+}
+/* A key inside the heading, for a figure whose marks carry only two
+   colours and so does not need a legend of its own under the chart.
+   The swatches are the marks: same square, and the inked one wears the
+   same hairline outline, so the key is the thing it stands for rather
+   than an approximation of it. */
+.fig__key {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 0.1rem 1.1rem;
+  margin: 0;
+  font-family: var(--sans); font-size: 0.72rem; color: var(--ink-faint);
+}
+.fig__keyitem { display: inline-flex; align-items: center; gap: 0.38rem; }
+.fig__keymark {
+  width: 0.56rem; height: 0.56rem; flex: none; border-radius: 0;
+}
+.fig__keymark--arts {
+  background: var(--cat-arts);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent);
+}
+/* In the chart the grey marks are read against their row's pale band;
+   out here on bare paper #e9e9e9 all but disappeared, so the swatch
+   gets a hairline to be found by. */
+.fig__keymark--rest {
+  background: var(--cat-null);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.fig__sub {
+  font-family: var(--sans);
+  font-size: 0.75rem; 
+  color: var(--ink-faint);
+  margin: -0.3rem 0 1rem;
+  text-align: center; 
+}
+.fig figcaption {
+  font-family: var(--serif); font-size: 0.82rem; color: var(--ink-faint);
+  max-width: var(--measure); margin: 1rem 0 0; line-height: 1.5;
+}
+
+/* margin notes — the "hover over square to see definition" annotations */
+.note {
+  font-family: var(--sans); font-size: 0.74rem; line-height: 1.4;
+  color: var(--ink-soft);
+  background: var(--bg-alt); border: 1px solid var(--rule);
+  border-radius: 0; padding: 0.5rem 0.6rem;
+  max-width: var(--note-w);
+  margin: 0.8rem 0;
+}
+.note--todo { border-style: dashed; color: var(--ink-faint); }
+@media (min-width: 1180px) {
+  .note {
+    position: absolute; left: calc(-1 * var(--note-w) - 1.5rem);
+    top: var(--note-top, 0); margin: 0;
+  }
+  .note--right { left: auto; right: calc(-1 * var(--note-w) - 1.5rem); }
+}
+
+/* ---------- vis host ---------- */
+.vis-host { width: 100%; position: relative; }
+.vis-host svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.axis-year {
+  font-family: var(--sans); font-size: 0.72rem; fill: var(--ink-soft);
+}
+
+/* square marks */
+.sense-sq { cursor: pointer; transition: opacity 220ms ease; }
+/* the square a scrollytelling step is holding forward, and the tick and
+   year drawn under it */
+.sense-sq.is-held { stroke: var(--ink); stroke-width: 1.2; }
+.sense-note__tick { stroke: var(--ink); stroke-width: 1; opacity: 0.5; }
+.sense-note__year {
+  font-family: var(--sans); font-size: 0.72rem; fill: var(--ink);
+}
+/* a filtered-out mark drops back and stops answering the pointer, so no
+   tooltip comes back from something you have dimmed — far enough back to
+   read past, near enough that the shape of the plot survives */
+.sense-sq.is-dim { opacity: 0.16; pointer-events: none; }
+
+/* legend */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem;
+  font-family: var(--sans); font-size: 0.76rem; color: var(--ink-soft);
+  margin-top: 1.2rem;
+}
+.legend__item {
+  display: flex; align-items: center; gap: 0.45rem;
+  cursor: pointer; background: none; border: 0; padding: 0.1rem 0;
+  color: inherit; font: inherit;
+}
+.legend__swatch { width: 0.72rem; height: 0.72rem; border-radius: 0; }
+.legend__item[aria-pressed="true"] { color: var(--ink); font-weight: 500; }
+.legend__item[aria-pressed="false"] .legend__swatch { opacity: 0.3; }
+
+/* tooltip */
+.tip {
+  position: absolute; z-index: 20; pointer-events: none;
+  min-width: 11rem; max-width: 15rem;
+  background: var(--bg); border: 1px solid var(--ink);
+  padding: 0.6rem 0.7rem;
+  font-family: var(--sans); font-size: 0.74rem; line-height: 1.45;
+  color: var(--ink-soft);
+  opacity: 0; transition: opacity 120ms ease;
+}
+.tip.is-on { opacity: 1; }
+.tip__title { font-weight: 500; color: var(--ink); margin-bottom: 0.3rem; }
+.tip__tag {
+  display: inline-block; margin-top: 0.5rem; padding: 0.1em 0.4em;
+  border-radius: 0; color: #1a1a1a; font-size: 0.7rem;
+}
+/* a definition held open under the plot by a scrollytelling step, rather
+   than following the cursor */
+.senses-pins { position: relative; width: 100%; }
+.tip--pin { top: 0; min-width: 0; max-width: 12rem; }
+
+/* ---------- controls ---------- */
+.controls {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0.6rem; flex-wrap: wrap;
+  margin: 0 0 1.8rem;
+  font-family: var(--serif); font-size: 1.25rem;
+}
+.controls__blank {
+  display: inline-flex; flex-direction: column; align-items: center;
+}
+.controls__blank .rule { width: 7rem; border-bottom: 1px solid var(--ink); height: 1.1em; }
+.controls__blank .lbl {
+  font-family: var(--sans); font-size: 0.62rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-faint); margin-top: 0.2rem;
+}
+select.pick {
+  font-family: var(--serif); font-size: 1.1rem;
+  padding: 0.3em 0.6em; background: var(--bg); color: var(--ink);
+  border: 1px solid var(--ink); border-radius: 0;
+}
+.slider-row {
+  display: flex; align-items: center; gap: 0.8rem;
+  font-family: var(--sans); font-size: 0.74rem; color: var(--ink-soft);
+  margin-top: 1.4rem;
+}
+.slider-row input[type="range"] { flex: 1; accent-color: var(--ink); }
+.yr {
+  font-family: var(--sans); font-size: 0.74rem; min-width: 3.4em;
+}
+.yr--a { color: #b8860b; }
+.yr--b { color: #c2338f; }
+
+/* drag slots (initial domain → extended domain) */
+.slots {
+  display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+  font-family: var(--sans); font-size: 0.76rem; color: var(--ink-soft);
+  margin-top: 1.6rem;
+}
+.slot {
+  width: 1.1rem; height: 1.1rem; border-radius: 0;
+  border: 1px dashed var(--rule); background: var(--cat-null);
+}
+.slot.is-filled { border-style: solid; border-color: var(--ink); }
+.slot-track { flex: 1; height: 2px; min-width: 6rem; background: var(--rule); }
+.swatch-tray {
+  display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem;
+  background: var(--bg-alt); padding: 0.7rem; margin-top: 0.7rem;
+  font-family: var(--sans); font-size: 0.76rem; color: var(--ink-soft);
+}
+.swatch-tray .legend__item { cursor: grab; }
+
+/* ---------- small multiples ---------- */
+.multiples {
+  display: grid; gap: 1.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  margin-top: 1.5rem;
+}
+.multiple__head {
+  display: flex; align-items: baseline; gap: 0.4rem;
+  font-size: 1.05rem; margin-bottom: 0.6rem;
+}
+.multiple__chart { width: 100%; }
+.multiple__chart svg { display: block; width: 100%; height: auto; }
+.mbar__text { font-family: var(--sans); font-size: 0.68rem; }
+
+/* ---------- agency words: every verb set as type on one scale ----------
+   Sideways is the whole measurement: mostly-human subjects to the left,
+   mostly-machine to the right, with the even split marked down the
+   middle. Up and down is only packing, so no word is read by its row. */
+.agw { position: relative; }
+.agw__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.agw__hint {
+  font-family: var(--sans); font-size: 0.74rem; color: var(--ink-faint);
+  text-align: center; margin: 0 0 0.9rem;
+}
+
+/* the ruler behind the words */
+.agw__tick line {
+  stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 6;
+}
+.agw__tick text {
+  font-family: var(--sans); font-size: 0.64rem; font-weight: 600;
+  letter-spacing: 0.06em; fill: var(--ink-faint);
+}
+.agw__split line {
+  stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 5 5;
+  opacity: 0.55;
+}
+.agw__split text {
+  font-family: var(--sans); font-size: 0.68rem; font-weight: 700;
+  letter-spacing: 0.08em; fill: var(--ink);
+}
+/* the rule that pens the 100%-human block off from the scale: pink,
+   because what is on its left is the human end of the chart */
+.agw__penrule {
+  stroke: color-mix(in srgb, var(--hl-pink) 85%, transparent);
+  stroke-width: 1.4;
+}
+.agw__penlead {
+  font-family: var(--sans); font-size: 0.74rem; font-weight: 700;
+  letter-spacing: 0.07em; fill: var(--catink-arts);
+}
+.agw__pensub {
+  font-family: var(--sans); font-size: 0.64rem; font-weight: 500;
+  letter-spacing: 0.02em; fill: var(--ink-faint);
+}
+.agw__arrow {
+  font-family: var(--sans); font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.07em; fill: var(--ink-soft);
+}
+.agw__arrowsub {
+  font-family: var(--sans); font-size: 0.62rem; font-weight: 500;
+  letter-spacing: 0.02em; fill: var(--ink-faint);
+}
+
+/* the words themselves */
+.agw__word {
+  cursor: default; transition: opacity 180ms ease;
+}
+.agw__word.is-faint { opacity: 0.16; }
+.agw__word:focus { outline: none; }
+.agw__lab {
+  font-family: var(--sans); font-weight: 600;
+  letter-spacing: 0.035em; text-anchor: middle;
+  pointer-events: none;
+}
+.agw__tint { pointer-events: all; }
+.agw__back { fill: var(--bg); pointer-events: all; }
+.agw__word:focus-visible .agw__tint {
+  stroke: var(--ink); stroke-width: 1.5;
+}
+
+/* the subjects, standing around the word they belong to */
+.agw__halo { pointer-events: none; }
+.agw__subtext {
+  font-family: var(--sans); font-size: 0.78rem; font-weight: 600;
+  letter-spacing: 0.02em; text-anchor: middle;
+}
+/* the plate behind a subject: the paper, so the word is not read
+   through whatever it happens to fly over, washed with its own ink so
+   the human and the machine subjects stay told apart */
+.agw__subback { fill: var(--bg); }
+.agw__subtint { fill-opacity: 0.2; }
+.agw__read {
+  font-family: var(--sans); font-size: 0.64rem; font-weight: 700;
+  letter-spacing: 0.06em; fill: var(--catink-arts);
+}
+
+/* the decade the field is showing, and the handle that changes it */
+.agw__time {
+  display: flex; align-items: center; gap: 1.1rem;
+  width: min(52rem, 100% - 2rem); margin: 0 auto 0.4rem;
+}
+.agw__scrub {
+  flex: 1; cursor: grab;
+  -webkit-appearance: none; appearance: none;
+  height: 20px; background: none;
+}
+.agw__scrub:active { cursor: grabbing; }
+.agw__scrub::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 0;
+  background: var(--ink-soft);
+}
+.agw__scrub::-moz-range-track {
+  height: 6px; border-radius: 0;
+  background: var(--ink-soft);
+}
+.agw__scrub::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  /* a square on the rule, not a tab over it */
+  width: 11px; height: 11px; margin-top: -2.5px;
+  border: 0; border-radius: 0;
+  background: var(--ink);
+}
+.agw__scrub::-moz-range-thumb {
+  width: 11px; height: 11px;
+  border: 0; border-radius: 0;
+  background: var(--ink);
+}
+.agw__scrub:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.agw__stamp {
+  font-family: var(--sans); font-size: 0.9rem; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 4.2ch; text-align: right; color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agw__word { transition: none; }
+}
+
+/* ---------- illustration slot ---------- */
+.illo {
+  max-width: 38rem; margin: 3.5rem auto; padding: 0 16px;
+}
+.illo__box {
+  background: var(--bg-alt); border: 1px dashed var(--rule);
+  min-height: 7rem; display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-size: 0.85rem; color: var(--ink-faint);
+  text-align: center; padding: 1.5rem;
+}
+
+/* ---------- the mad-lib gate ----------
+   Until both blanks are filled, the piece stops at the mad-lib: every
+   section after the intro, and the rest of the intro below the blanks,
+   is left out of the page, and the skip button stands where they were.
+   js/madlib.js puts .is-gated on <html> before anything mounts. */
+html.is-gated #intro ~ *,
+html.is-gated #intro > .madlib ~ *:not(.gate) { display: none !important; }
+
+/* no panel around it: the button is the whole of it, centred under
+   the blanks it is offering to skip */
+
+/* ---------- scroll reveal ---------- */
+.fig, .illo { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .fig[data-reveal], .illo[data-reveal] {
+    opacity: 0; transform: translateY(14px);
+    transition: opacity 500ms ease, transform 500ms ease;
+  }
+  .fig[data-reveal].is-in, .illo[data-reveal].is-in {
+    opacity: 1; transform: none;
+  }
+}
+
+/* ---------- polar sense timeline (senses-rings) ---------- */
+:root { --ring-track: #ededed; --spoke-track: #d2d2d2; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --ring-track: #242424; --spoke-track: #3a3a3a; }
+}
+:root[data-theme="dark"] { --ring-track: #242424; --spoke-track: #3a3a3a; }
+
+.shift-pick {
+  display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+  font-family: var(--serif); font-size: 1.02rem;
+  margin: 0 0 1.25rem;
+}
+select.pick--sm { font-family: var(--sans); font-size: 0.82rem; padding: 0.25em 0.4em; }
+.shift-pick [data-dim] { margin-left: 0.6rem; font-family: var(--sans); font-size: 0.76rem; }
+.shift-pick [data-dim][aria-pressed="false"] { color: var(--ink-faint); }
+
+.dial { display: flex; justify-content: center; }
+.dial__svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.dial__years .axis-year {
+  font-size: 0.7rem; fill: var(--ink-soft);
+  /* a halo so the century labels stay legible where a spoke runs under them */
+  paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round;
+}
+
+.spoke { transition: opacity 140ms ease; }
+.spoke--no-hl { opacity: 0.5; }
+.spoke.is-back { opacity: 0.07; pointer-events: none; }
+.spoke.is-lit { opacity: 1; }
+
+.spoke__label {
+  font-family: var(--sans); font-size: 0.72rem;
+  fill: var(--ink-faint);
+  transition: fill 140ms ease;
+}
+.spoke.is-lit .spoke__label { fill: var(--ink); font-weight: 500; }
+/* the first-use rung is a marker, and it is wider than a sense dash: leave it
+   out of hit testing or it swallows the inked dash sitting under it */
+.spoke__start { opacity: 0.75; pointer-events: none; }
+.spoke.is-lit .spoke__start { opacity: 1; }
+/* only the inked senses answer the pointer. The grey rungs are context for
+   reading the spoke, not things to interrogate one by one, so they take no
+   hover, no cursor and no tooltip; the spoke still lights up from its label
+   or any inked dash. */
+.dial__svg .spoke__track { pointer-events: none; }
+.dial__svg .spoke__marks .sense-sq { pointer-events: none; cursor: default; }
+.dial__svg .spoke__marks--hl .sense-sq { pointer-events: auto; cursor: pointer; }
+.dial__svg .sense-sq:hover { stroke: var(--ink); stroke-width: 0.9; }
+/* which way round the rim the words run */
+
+/* ---------- a figure heading parked at the left edge ----------
+   The dial wants the middle of the screen, so its title sits at the left
+   of the graphic pane rather than over the dial, with the source out at
+   the right end of the same line. It used to be a column, and because
+   the source carries `margin-left: auto` that pushed it to the far right
+   of the row BELOW the title: the two read as one line that had slipped,
+   which is worse than either a stack or a line. */
+.fig__head--left {
+  flex-direction: row; flex-wrap: wrap;
+  align-items: baseline; justify-content: space-between;
+  gap: 0.1rem 1rem; text-align: left;
+}
+.fig__head--left .fig__title { text-align: left; }
+/* anchor the heading to the sticky pane (the full width of the screen),
+   not to the figure box, which is capped to a square in the middle */
+.scrolly--overlay .fig--sticky { position: static; }
+.scrolly--overlay .fig__head--left {
+  position: absolute; top: 1.1rem; left: 1.1rem;
+  max-width: 17rem; margin: 0; z-index: 2;
+}
+@media (max-width: 899px) {
+  .scrolly--overlay .fig__head--left {
+    top: 0.6rem; left: 0.8rem; max-width: 11rem;
+  }
+}
+/* The colour key sits in the flow, under the absolutely-placed heading
+   and above the dial. Absolute would have put it over the wheel: at this
+   size the circle reaches the top-left corner, and anything wider than a
+   word lands on the spokes. The slot is held open whether or not a step
+   has a key in it, so the dial does not jump between steps. */
+.scrolly--overlay .dial-venn {
+  /* narrow enough to sit in the margin beside the wheel: the names stack
+     under the discs rather than flanking them */
+  margin: 4rem 0 0.2rem; min-height: 3.2rem; max-width: 24rem;
+}
+@media (max-width: 899px) {
+  .scrolly--overlay .dial-venn { margin-top: 3.6rem; min-height: 3.6rem; }
+}
+/* Once the pane is wider than the wheel, the heading and the key come out
+   of the flow and stand in the empty margin to its left — the wheel is
+   square, so on a wide screen its width is set by the height of the window
+   and there is room to spare on either side. The wheel then gets the whole
+   of that height rather than sharing it. */
+@media (min-width: 1100px) {
+  .scrolly--overlay .dial-venn {
+    position: absolute; top: 4.6rem; left: 1.1rem; z-index: 2;
+    margin: 0; min-height: 0; max-width: 15rem;
+  }
+  .scrolly--overlay .dial-venn .venn__row { flex-direction: column; gap: 0.3rem; }
+  .scrolly--overlay .dial { max-width: min(80rem, calc(100svh - 2.2rem)); }
+}
+
+.dial-key {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  font-family: var(--sans); font-size: 0.74rem; color: var(--ink-faint);
+  margin-left: 0.4rem; white-space: nowrap;
+}
+
+/* ---------- the race for the blank, by decade (ngram-speakers) ---------- */
+/* the question the figure asks, over the blank and the thing being made.
+   Its size is now the house size for every figure title, so there is
+   nothing left here to set but the margin. */
+.fig__title--ask { margin-bottom: 0; }
+.controls--phrase {
+  justify-content: center; align-items: flex-start; flex-wrap: wrap;
+  gap: 0.2rem 1.6rem;
+  margin-bottom: 2.6rem;
+}
+/* the blank: a rule to write on, with its part of speech beneath */
+.controls--phrase .controls__blank {
+  display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
+}
+.controls--phrase .controls__blank .rule {
+  width: 11rem; height: 1.5rem;
+  border-bottom: 1.5px solid var(--ink);
+}
+.controls--phrase .controls__blank .lbl {
+  font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-faint);
+}
+/* the noun, picked from a box of its own */
+.pick-box {
+  position: relative; display: inline-flex; align-items: center;
+  border: 1.5px solid var(--ink);
+  padding: 0.3rem 1.8rem 0.3rem 0.75rem;
+}
+.pick-box .pick--noun {
+  -webkit-appearance: none; appearance: none;
+  background: none; border: 0; padding: 0; margin: 0;
+  font-family: var(--sans); font-size: 1.05rem; color: var(--ink);
+  line-height: 1.3; cursor: pointer;
+}
+.pick-box .pick--noun:focus { outline: none; }
+.pick-box:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pick-box__caret {
+  position: absolute; right: 0.8rem; pointer-events: none;
+  font-size: 0.8rem; color: var(--ink);
+}
+
+/* ---------- the chart: a column per decade ---------- */
+.flow { min-width: 0; margin-top: 0.4rem; }
+/* the columns outside the zoom are drawn and then pushed past the ends,
+   so nothing may spill out of the box they are faded against */
+.flow__svg { display: block; width: 100%; height: auto; overflow: hidden; }
+
+/* a word block: the ground is sized by the word, not by the number, so it
+   is never read as a bar */
+.flow__ground { fill: var(--accent-soft); }
+.flow__name {
+  font-family: var(--sans); fill: var(--ink-soft);
+}
+.flow__word.is-lead .flow__name { font-weight: 500; }
+/* the band following a verb that led somewhere on screen; it sits under
+   the blocks and carries the eye across the gaps between them */
+.flow__ribbon { opacity: 0.4; }
+/* the trail of a verb that never led: enough to follow a word down the
+   chart with, not enough to compete with the inked lines above it. Its
+   opacity is set per ribbon, by how far down the list it sinks. */
+.flow__ribbon--quiet { fill: var(--ink); }
+
+.flow__axis { stroke: var(--ink); stroke-width: 1.2; }
+/* the decade labels carried up through the rows */
+.flow__gridline { stroke: var(--rule); stroke-width: 1; opacity: 0.55; }
+/* the gutter's two headings, "Rank" down the left and "Year" under it */
+.flow__gutterlabel {
+  font-family: var(--sans); font-size: 0.86rem; font-weight: 500; fill: var(--ink);
+}
+.flow__rankchip { fill: var(--ink); }
+.flow__ranknum {
+  font-family: var(--sans); font-size: 0.76rem; font-weight: 500; fill: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+.flow__year {
+  font-family: var(--sans); font-size: 0.82rem; fill: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- moving around: pinch and slide, no furniture ---------- */
+/* the browser's own horizontal pan and pinch are taken over here; vertical
+   scrolling is left alone so the page still scrolls through the figure */
+.flow { touch-action: pan-y; cursor: grab; }
+.flow.is-dragging { cursor: grabbing; }
+.flow:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.flow__hint {
+  font-family: var(--sans); font-size: 0.74rem; color: var(--ink-faint);
+  text-align: center; margin: 0.9rem 0 0;
+}
+
+@media (max-width: 860px) {
+  .flow__gutterlabel, .flow__year { font-size: 0.74rem; }
+}
+
+
+:root {
+  --bg-base:   #ffffff;      /* the page with no chapter colour on it */
+  --wash-1: #fff3fc;         /* pink   — Tracing Word Origins */
+  --wash-2: #fff6ec;         /* orange — Frequency Over Time */
+  --wash-3: #f8feef;         /* green  — Human vs. Machine Agency */
+  --grain-opacity: 0.2;
+  --grain-blend: multiply;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-base: #0d0d0d;
+    --wash-1: #1c171b;
+    --wash-2: #1c1915;
+    --wash-3: #191b15;
+    --grain-opacity: 0.14;
+    --grain-blend: screen;
+  }
+}
+:root[data-theme="dark"] {
+  --bg-base: #0d0d0d;
+  --wash-1: #1c171b; --wash-2: #1c1915; --wash-3: #191b15;
+  --grain-opacity: 0.14; --grain-blend: screen;
+}
+
+:root[data-wash="1"] { --bg: var(--wash-1); }
+:root[data-wash="2"] { --bg: var(--wash-2); }
+:root[data-wash="3"] { --bg: var(--wash-3); }
+
+body::before,
+body::after {
+  content: ""; position: fixed; inset: 0;
+  z-index: -1; pointer-events: none;
+}
+/* the gradient: the wash pools at the top of the screen and thins downward */
+body::before {
+  background:
+    radial-gradient(125% 85% at 50% -10%, transparent 0%, var(--bg-base) 82%);
+}
+/* the grain: one tile of desaturated fractal noise, repeated */
+body::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+}
+
+/* anything else painted in the page colour should drift with it */
+.tip, .vis-placeholder { transition: background-color 900ms ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  body, .tip, .vis-placeholder { transition: none; }
+}
+
+/* vis 1 - showing full timeline of 1 word */
+/* three-column layout */
+.senses-layout {
+  /* the legend used to take a 150px column off the side, which squeezed
+     two centuries of timeline into what was left; it now runs along the
+     bottom and the plot keeps the full width */
+  display: flex; flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+/* center chart (main vis) */
+.senses-chart {
+  min-width: 0;
+  width: 100%;
+}
+
+.senses-chart svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+/* the legend, along the bottom */
+.senses-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  justify-content: center;
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+}
+/* the source sits under the key, centred with it rather than pushed to
+   the right the way a figure heading's source is */
+.senses-layout .fig__source { margin-inline: auto; }
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 12px;
+  text-align: left;
+  padding: 4px;
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.legend-item:hover,
+.legend-item.active {
+  opacity: 1;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 0;
+}
+
+/* search bar */
+.word-search-container {
+  position: relative;
+  width: 190px;
+  margin: 0.3rem auto;
+  z-index: 10;
+  align-items: center;
+}
+
+.word-search {
+  width: 100%;
+  box-sizing: border-box;
+  /* room on the right for the caret that says this is a picker */
+  padding: 8px 30px 8px 14px;
+  border: 1.5px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 20px;
+  font-weight: 400;
+  text-align: center;
+}
+.word-search__caret {
+  position: absolute; right: 11px; top: 50%; translate: 0 -50%;
+  pointer-events: none; font-size: 0.78rem; color: var(--ink);
+}
+
+.word-search:focus {
+  outline: 1px solid var(--ink);
+}
+
+.word-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 9999;
+
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  opacity: 0.98;
+  border-radius: 0;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.word-dropdown.visible {
+  display: flex;
+  flex-direction: column;
+}
+
+.word-option {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  padding: 8px 12px;
+  font-family: var(--sans);
+  font-size: 16px;
+  cursor: pointer;
+  /* count sits straight after the word, not aligned into a column */
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.word-option:hover {
+  background: var(--bg-alt);
+}
+
+.word-option__count {
+  color: var(--ink-faint);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.word-dropdown {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-faint) transparent;
+}
+
+.word-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+.word-dropdown::-webkit-scrollbar-track {
+  background: transparent;
+}
+.word-dropdown::-webkit-scrollbar-thumb {
+  background: var(--ink-faint);
+  border-radius: 0;
+}
+.word-dropdown::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-soft);
+}
+
+
+/* ---------- the timeline filling up as a step is scrolled ----------
+   Scrolling the step is moving forward through time, so a meaning is not
+   on the plot until the clock reaches the year it was recorded. Each one
+   drops the last few pixels into its place rather than blinking on. */
+/* scoped to the grid: in the dial the same class carries a transform
+   attribute of its own, which a CSS transform would override */
+.senses-chart .sense-sq {
+  transition: opacity 260ms ease, transform 260ms cubic-bezier(.2,.9,.3,1.2);
+}
+.senses-chart .sense-sq.is-waiting {
+  opacity: 0;
+  transform: translateY(-9px);
+}
+.axis-name {
+  font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.1em;
+  text-transform: uppercase; fill: var(--ink-faint);
+}
+@media (prefers-reduced-motion: reduce) {
+  .senses-chart .sense-sq { transition: opacity 120ms linear; }
+  .senses-chart .sense-sq.is-waiting { transform: none; }
+}
+
+/* ============================================================
+   the palette: mixing a second domain into the dial
+   ------------------------------------------------------------
+   The palette lies against the right edge of the figure with a well of
+   paint for each domain. One is dragged (or tapped) into the slot by
+   the dial, where it sits beside the visual-arts pink already there.
+   ============================================================ */
+.palette {
+  position: absolute; right: 0; top: 14%;
+  width: min(15rem, 26vw);
+  display: flex; flex-direction: column; align-items: flex-end;
+  gap: 1rem;
+  pointer-events: auto;
+  z-index: 3;
+}
+/* the board bleeds off the right edge the way it does on a desk; the
+   plate inside it is the picture's own box, which is what the wells are
+   placed against */
+.palette__board { position: relative; width: 100%; }
+.palette__plate {
+  position: relative;
+  width: 122%; margin-right: -22%;
+}
+.palette__img {
+  display: block; width: 100%; max-width: none; height: auto;
+  opacity: 0.92;
+  pointer-events: none;
+}
+/* The wells are placed on the hollows the illustration actually has —
+   --wx / --wy per well, measured off the image — rather than spaced
+   evenly down the board, which is what made them miss. */
+.palette__wells { position: absolute; inset: 0; }
+.palette__well {
+  position: absolute;
+  left: var(--wx); top: var(--wy);
+  width: 21%; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 0; border-radius: 50%; padding: 0;
+  background: var(--well);
+  cursor: grab;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.palette__well:hover,
+.palette__well:focus-visible { transform: translate(-50%, -50%) scale(1.12); }
+.palette__well:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.palette__well:active { cursor: grabbing; }
+/* The name sits in the paint itself, always on, so there is never a
+   question of which colour means what. A halo rather than a box keeps
+   it readable over any of the washes without putting a chip on top of
+   the illustration. */
+.palette__name {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 6%;
+  font-family: var(--sans);
+  font-size: clamp(0.52rem, 0.7vw, 0.64rem);
+  line-height: 1.12;
+  font-weight: 600;
+  text-align: center; text-wrap: balance;
+  color: var(--ink);
+  pointer-events: none;
+}
+/* the chosen well is ringed rather than underlined: the ring is on the
+   paint itself, which is the thing being picked, and an underline under
+   two words of centred type read as a stray rule */
+.palette__well[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--ink);
+}
+
+/* no margin to hang it in: the palette lies across the top instead */
+@media (max-width: 900px) {
+  .palette {
+    position: static; width: 100%;
+    flex-direction: column; align-items: center; margin-top: 1.2rem;
+  }
+  .palette__board { max-width: 20rem; }
+  .palette__plate { width: 100%; margin-right: 0; }
+}
+
+/* the figure is the palette's frame of reference. The board is drawn
+   wider than its box so it runs off the edge the way a palette lying on
+   a desk does; `clip` cuts the overhang without turning the figure into
+   a scroll container, which `hidden` would (and which would break the
+   sticky graphics further down the page). */
+#origins {
+  position: relative; overflow-x: clip;
+  /* A figure that fills the screen cannot also carry a figure's full
+     4.5rem margin — the heading gets pushed off the top before the dial
+     is centred — but 1.5rem left the prose above it sitting right on
+     the title. This is the most it can take and still arrive whole. */
+  margin-top: 6vh;
+}
+#origins .vis-host { position: relative; }
+
+/* The figure is one screenful laid across: the wheel on the left, the
+   colour key in the middle where the two inks meet, and the palette hard
+   against the right edge of the screen. Everything is centred on the
+   same line, so nothing drifts when a colour is picked up. */
+@media (min-width: 901px) {
+  #origins .vis-host {
+    display: grid;
+    /* the palette grows with the page but never at the wheel's expense:
+       on a narrow screen it gives the column back */
+    /* the key's column is a fixed width, not `auto`: with auto it grew
+       when a colour went in and the wheel beside it moved. Pinned, the
+       wheel stays exactly where it is whatever the key is showing. It is
+       wide enough for the drop instruction to run three or four words to
+       the line rather than breaking after every one. */
+    grid-template-columns:
+      minmax(0, 1fr) min(17rem, 24vw) minmax(10rem, min(18rem, 20vw));
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(0.6rem, 1.6vw, 1.8rem);
+    /* the heading has to fit on the screen above this, or the reader is
+       looking at the dial with no idea what it is: the figure's own top
+       margin plus the heading come off the screenful the host takes */
+    min-height: calc(100svh - 7rem);
+    padding-left: clamp(0.75rem, 2.5vw, 2.5rem);
+  }
+  #origins .shift-pick,
+  #origins .tech-pick { grid-column: 1 / -1; grid-row: 1; }
+  #origins .dial {
+    grid-column: 1; grid-row: 2;
+    /* stretched, not shrink-wrapped: justify-self: center would size the
+       wheel to its contents and leave it small in the middle of a wide
+       column. It takes the column and is capped by the screen's height,
+       because the wheel is square. */
+    justify-self: stretch;
+    width: 100%; max-width: min(100%, calc(100svh - 9rem));
+    margin: 0 auto;
+  }
+  /* the key stands between the wheel and the paint, on the same line */
+  #origins .dial-venn {
+    grid-column: 2; grid-row: 2;
+    align-self: center; align-items: center; justify-self: center;
+    width: 100%; margin: 0; text-align: center;
+  }
+  /* a long domain name wraps inside the fixed column rather than
+     widening it, which would move the wheel */
+  #origins .dial-venn .venn__name {
+    white-space: normal; text-align: center; max-width: 100%;
+  }
+  #origins .dial-venn .venn__row {
+    flex-direction: column; align-items: center; gap: 0.35rem;
+  }
+  /* static, so the grid can push it to the edge; the plate inside still
+     bleeds off the right the way it does on a desk */
+  #origins .palette {
+    position: static;
+    grid-column: 3; grid-row: 2;
+    align-self: center; justify-self: stretch;
+    width: 100%; margin: 0;
+  }
+}
+
+/* ============================================================
+   senses-timeline: one line, travelled along as the page scrolls
+   ============================================================ */
+.tml { position: relative; width: 100%; overflow: hidden; }
+/* the words now live in a gutter down the left, so the step cards keep
+   to the right of the picture rather than sitting on top of them */
+@media (min-width: 640px) {
+  #tech-scrolly .step { margin-left: auto; margin-right: 0; }
+}
+.tml__svg { display: block; width: 100%; height: auto; }
+.tml__grid line {
+  stroke: color-mix(in srgb, var(--ink) 22%, transparent);
+  stroke-width: 1;
+}
+/* ---- the words down the side, one row each ----
+   The rows stand still in their own gutter while the centuries go
+   past, so a word is read straight across and what one machine did to
+   its handful of words is a block of the picture. */
+.tml__lane { fill: none; }
+.tml__lane.is-odd {
+  fill: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+.tml__laneword {
+  font-family: var(--sans); font-size: 0.76rem; font-weight: 500;
+  fill: var(--ink);
+}
+@media (max-width: 679px) {
+  .tml__laneword { font-size: 0.68rem; }
+}
+.tml__axisname {
+  font-family: var(--sans); font-size: 0.68rem; font-weight: 700;
+  letter-spacing: 0.09em; text-transform: uppercase;
+  fill: var(--ink-faint);
+}
+/* the moment a machine arrived: a band of colour the eye can find
+   while the line is moving, and the year said in words beside it */
+.tml__eventband {
+  fill: color-mix(in srgb, var(--hl-pink) 62%, transparent);
+}
+.tml__eventyear {
+  font-family: var(--sans); font-size: 1.12rem; font-weight: 700;
+  letter-spacing: 0.01em; fill: var(--ink);
+}
+.tml__eventlabel {
+  font-family: var(--sans); font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.02em; fill: var(--ink);
+}
+@media (max-width: 679px) {
+  .tml__eventyear { font-size: 0.96rem; }
+  .tml__eventlabel { font-size: 0.64rem; }
+}
+
+.tml__sense {
+  transition: opacity 300ms ease, transform 300ms cubic-bezier(.2,.9,.3,1.2);
+}
+/* only the visual-arts meanings are inked, before the machine as well
+   as after it; everything else a word ever meant stays grey */
+.tml__sense.is-arts {
+  stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1;
+}
+.tml__sense.is-waiting { opacity: 0; transform: translateY(-10px); }
+
+/* the stretch of its own rows a machine is answerable for */
+.tml__since { fill: color-mix(in srgb, var(--hl-pink) 13%, transparent); }
+.tml__event { transition: opacity 360ms ease; }
+.tml__event.is-waiting { opacity: 0; }
+
+/* where on the line the reader has got to */
+.tml__cursor line {
+  stroke: var(--accent, var(--ink)); stroke-width: 1.2; stroke-dasharray: 3 3;
+  opacity: 0.55;
+}
+.tml__cursoryear {
+  font-family: var(--sans); font-size: 0.72rem; font-weight: 500;
+  fill: var(--ink-soft);
+}
+
+/* the machines live in the page, not the svg, so they can be pictures;
+   the strip they sit on is dragged along with the line */
+.tml__pan { will-change: transform; }
+/* the pictures travel with the line, so they are clipped to the plot
+   and never slide in over the words in the gutter */
+.tml__machinebox {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  overflow: hidden; pointer-events: none;
+}
+.tml__machines {
+  position: absolute; left: 0; top: 0; height: 100%;
+  pointer-events: none; will-change: transform;
+}
+.tml__machine {
+  position: absolute;
+  transform: translate(-50%, 0);
+  transition: opacity 420ms ease, transform 420ms cubic-bezier(.2,.9,.3,1.3);
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--ink) 18%, transparent));
+}
+.tml__machine img {
+  display: block; width: 100%; height: 100%;
+  object-fit: contain; object-position: center top;
+}
+.tml__machine.is-waiting { opacity: 0; transform: translate(-50%, -18px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tml__sense, .tml__machine, .tml__event { transition: opacity 120ms linear; }
+  .tml__sense.is-waiting { transform: none; }
+  .tml__machine.is-waiting { transform: translate(-50%, 0); }
+}
+
+/* ---------- the maker beside the phrase being finished ---------- */
+/* ---------- the strip of objects ----------
+   The question is asked of whichever objects are turned on, and the
+   counts of several are added together, so these are toggles rather
+   than a menu: all of them are on screen at once, and the reader can
+   see what they are adding before they add it. */
+.objstrip {
+  /* one row, always: the whole set has to be visible at once for the
+     reader to see what adding another object would mean, so the cards
+     share the width instead of wrapping out of sight */
+  display: flex; flex-wrap: nowrap; justify-content: center;
+  align-items: stretch;
+  gap: 0.4rem;
+  margin: 0 auto 2.2rem;
+}
+.objcard {
+  display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+  flex: 1 1 0; min-width: 0; max-width: 132px;
+  padding: 0.6rem 0.35rem 0.5rem;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  font-family: var(--sans); font-size: 0.8rem; color: var(--ink-faint);
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease,
+              transform 140ms ease, opacity 140ms ease;
+}
+.objcard__pic {
+  /* a fixed height rather than a ratio: the cards then size themselves
+     to their labels, and a long one cannot be cropped by a short one */
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: clamp(38px, 5.2vw, 72px);
+}
+.objcard__pic img {
+  display: block; max-width: 100%; max-height: 100%;
+  /* off the whole way until the card is chosen, so the strip reads as a
+     set of switches rather than a row of pictures */
+  filter: saturate(0.25); opacity: 0.5;
+  transition: filter 140ms ease, opacity 140ms ease;
+}
+/* the aggregate card: a different kind of answer, set off by a word
+   rather than a gap, and its picture is the others in a shuffled stack */
+.objstrip__or {
+  align-self: center; flex: 0 0 auto;
+  padding: 0 0.45rem;
+  font-family: var(--sans); font-size: 0.78rem; font-style: italic;
+  color: var(--ink-faint);
+}
+.objcard--all { margin-left: 0; }
+.objcard__pic--stack { position: relative; }
+.objcard__layer {
+  position: absolute; left: 50%; top: 50%;
+  max-width: 62%; max-height: 82%;
+  transform-origin: center;
+}
+.objcard__layer--0 { transform: translate(-72%, -52%) rotate(-9deg); }
+.objcard__layer--1 { transform: translate(-50%, -48%) rotate(3deg); }
+.objcard__layer--2 { transform: translate(-26%, -52%) rotate(11deg); }
+.objcard--all .objcard__layer { filter: saturate(0.25); opacity: 0.5; transition: inherit; }
+.objcard--all.is-on .objcard__layer,
+.objcard--all:hover .objcard__layer { filter: none; opacity: 1; }
+
+.objcard__name {
+  font-weight: 500; line-height: 1.18; text-align: center;
+  /* "a photograph" is twice the width of "a sketch", so it wraps —
+     between the words, never inside one */
+  overflow-wrap: break-word; hyphens: none;
+}
+.objcard:hover { border-color: var(--ink-faint); color: var(--ink); }
+.objcard:hover .objcard__pic img { opacity: 0.8; }
+.objcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.objcard.is-on {
+  border-color: var(--ink); color: var(--ink);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.objcard.is-on .objcard__pic img { filter: none; opacity: 1; }
+@media (max-width: 679px) {
+  .objcard { font-size: 0.6rem; padding: 0.4rem 0.2rem; gap: 0.2rem; }
+  .objstrip { gap: 0.25rem; margin-bottom: 1.6rem; }
+}
+
+/* the noun drawn as the thing itself: these carry a texture and an
+   object rather than a single figure, so they need the room to read */
+.controls__maker {
+  width: clamp(74px, 8.5vw, 124px);
+  display: inline-flex; align-self: center;
+  margin-left: 0.3rem;
+  opacity: 0; transform: translateY(6px);
+}
+.controls__maker.is-in {
+  animation: maker-in 420ms cubic-bezier(.2,.9,.3,1.1) both;
+}
+@keyframes maker-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.controls__maker img { display: block; width: 100%; height: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .controls__maker.is-in { animation: none; opacity: 1; transform: none; }
+}
+
+/* ---------- a tinted full-bleed band ----------
+   The last figure is the one about people against machines, so it is
+   lifted off the paper onto a ground of its own. */
+.band {
+  width: 100%;
+  padding: 7vh 0 9vh;
+  margin: 6vh 0;
+}
+/* Pink paper at the left where the people are, thinning to nothing at
+   the right: the ground says the chart's argument before the chart
+   does. A halftone used to break up over the machine end, but the word
+   field sits right on top of it and dots behind small type are dots
+   the reader has to see past, so the wash does the work alone. */
+.band--agency {
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--hl-pink) 50%, transparent) 0%,
+    color-mix(in srgb, var(--hl-pink) 34%, transparent) 38%,
+    color-mix(in srgb, var(--hl-pink) 10%, transparent) 66%,
+    transparent 84%);
+}
+.band .fig { margin-top: 0; margin-bottom: 0; }
+/* the prose that reads the chart needs air under the band: the pink
+   ground fades out close to the paper and the first line was landing
+   almost on top of it. This collapses against the band's own 6vh, so
+   it has to clear that figure to count for anything. */
+.band + .wrap { margin-top: 9vh; }
+
+/* The chart stacks on a narrow screen, so left-to-right is no longer
+   the human-to-machine axis. The wash runs down the page instead. */
+@media (max-width: 679px) {
+  .band--agency { background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--hl-pink) 46%, transparent) 0%,
+    color-mix(in srgb, var(--hl-pink) 16%, transparent) 70%,
+    transparent 100%); }
+}
+
+
+/* ---------- a stepped section whose graphic is the whole screen ----------
+   The column timeline is read by travelling down it, so it takes the
+   viewport and the step cards float over it like captions. */
+.scrolly--full .scrolly__graphic { align-items: stretch; padding: 0; }
+.scrolly--full .fig--sticky {
+  /* .fig carries a 4.5rem top margin, which would push a 100svh sticky
+     figure that far past the foot of the screen */
+  margin: 0 auto;
+  max-width: none; padding: 0 1.2rem;
+  display: flex; flex-direction: column; justify-content: flex-start;
+  height: 100svh;
+}
+.scrolly--full .fig--sticky .fig__head { margin: 1.4rem 0 0.2rem; }
+.scrolly--full .cols,
+.scrolly--full .tml { flex: 1; min-height: 0; }
+/* the cards sit to the left, over the long empty stretch of the line
+   before the printing press */
+.scrolly--full .step {
+  max-width: 20rem;
+  margin-left: 0; margin-right: auto;
+}
+@media (min-width: 1100px) {
+  .scrolly--full .step { max-width: 23rem; }
+}

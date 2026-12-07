@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Language of Image-Making</title>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Averia+Libre:wght@300;400;700&family=Besley:ital,wght@0,400;0,500;0,600;1,400" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ============================================================
+     title / header
+     ============================================================ -->
+<header id="title">
+  <div class="hero">
+    <img src="assets/hero-desk.jpg" alt="A desk with a paintbrush, a tube of paint, a pencil, a sheet of paper, a keyboard and a monitor" class="hero__img" />
+    <div class="hero__plate">
+      <h1>The Language of Image-Making</h1>
+      <p class="byline">By Felicia Yan</p>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================
+     intro
+     ============================================================ -->
+<section id="intro" class="wrap">
+
+  <div class="prose">
+    <p>Humans have been making pictures for millennia. From rock carvings to Renaissance oil paintings to modern Internet memes, we've never stopped making images. We can trace the history of visual media through pictures (naturally!), but we can also trace it through language.</p>
+
+    <p>To see what I mean, fill in the blanks with the first verb that comes to mind:</p>
+  </div>
+
+  <div class="madlib" data-deck>
+    <div class="madlib__deck">
+      <div class="madlib__card is-on" data-noun="a painting" data-accent="pink"
+           data-illo="assets/painter paints.png" data-illo-alt="A painter at an easel">
+        <p class="madlib__line">
+          <span>a painter</span>
+          <input class="madlib__answer" data-madlib="painting" placeholder="&nbsp;">
+          <span>a painting</span>
+        </p>
+        <div class="madlib__stage">
+          <img class="madlib__illo" src="assets/painter paints.png" alt="A painter at an easel">
+          <div class="madlib__spark" data-spark></div>
+        </div>
+      </div>
+
+      <div class="madlib__card" data-noun="a photograph" data-label="a photo" data-accent="orange"
+           data-illo="assets/photographer takes.png" data-illo-alt="A photographer behind a tripod camera">
+        <p class="madlib__line">
+          <span>a photographer</span>
+          <input class="madlib__answer" data-madlib="photograph" placeholder="&nbsp;">
+          <span>a photo</span>
+        </p>
+        <div class="madlib__stage">
+          <img class="madlib__illo" src="assets/photographer takes.png" alt="A photographer behind a tripod camera">
+          <div class="madlib__spark" data-spark></div>
+        </div>
+      </div>
+
+      <div class="madlib__card" data-noun="an image" data-accent="blue" data-others="off"
+           data-illo="assets/ai generates.png" data-illo-alt="A person at a laptop">
+        <p class="madlib__line">
+          <span>an AI</span>
+          <input class="madlib__answer" data-madlib="ai" placeholder="&nbsp;">
+          <span>an image</span>
+        </p>
+        <div class="madlib__stage">
+          <img class="madlib__illo" src="assets/ai generates.png" alt="A person at a laptop">
+          <div class="madlib__spark" data-spark></div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="madlib__arrow madlib__arrow--back" data-back aria-label="Previous card">
+      <span class="madlib__arrowmark" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="madlib__arrow madlib__arrow--next" data-next aria-label="Next card">
+      <span class="madlib__arrowmark" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div class="prose">
+    <p>You likely used the word <span class="chip chip--machine">generate</span> for AI, but why did you use that term and not another? Does it matter that we use the word <span class="chip chip--machine">generate</span>, and not something else?</p>
+    <p>I sought to explore: how exactly have the words we use to describe image-making changed over the last 200 years? As we&rsquo;ll see, our vocabulary has always evolved alongside new technologies developed to make images. But these changes aren&rsquo;t just about inventing new words; they also reflect changing ideas about who (or what) we consider capable of creating something at all.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+    pt 1: etymology / word origins (oed)
+     ============================================================ -->
+<section class="chapter-open" data-chapter="1">
+  <p class="section-mark section-mark--1">Where do our words come from?</p>
+  <div class="prose">
+    <p>To start, let&rsquo;s turn to the gold standard of historical record for the English language, <em>The Oxford English Dictionary</em>. We can narrow our view to about 100 words related to visual image-making, from common words like <span class="chip chip--gray">draw</span>, <span class="chip chip--gray">paint</span>, and <span class="chip chip--gray">create</span> to rarer terms like <span class="chip chip--gray">render</span>, <span class="chip chip--gray">bitmap</span>, and <span class="chip chip--gray">pictorialize</span> and <button type="button" class="reveal" aria-expanded="false" aria-controls="coding-note">categorize</button> the different meanings for each to see how they have evolved over time.</p>
+    <div class="sidenote" id="coding-note" hidden>
+      <p>Each definition has been tagged based on the 20 <a href="https://ucrel.lancs.ac.uk/usas/" target="_blank" rel="noopener noreferrer">UCREL Semantic Analysis System</a> (USAS) categories,  which were then grouped into the 8 more general categories used below for easier visualization. The tags were added using an LLM, then verified by hand to fix incorrect tags manually:</p>
+      <ul class="codelist">
+        <li><strong>Visual Media</strong>
+          <ul>
+            <li>Arts and crafts</li>
+          </ul>
+        </li>
+        <li><strong>Society</strong>
+          <ul>
+            <li>Social actions, states, and processes</li>
+            <li>Government and the public domain</li>
+            <li>Education</li>
+          </ul>
+        </li>
+        <li><strong>Written Language</strong>
+          <ul>
+            <li>Linguistic actions, states, and processes</li>
+          </ul>
+        </li>
+        <li><strong>Body &amp; Environment</strong>
+          <ul>
+            <li>The body and the individual</li>
+            <li>Life and living things</li>
+            <li>Food and farming</li>
+            <li>The world and our environment</li>
+            <li>Architecture, buildings, houses, and the home</li>
+          </ul>
+        </li>
+        <li><strong>Science &amp; Technology</strong>
+          <ul>
+            <li>Science and technology</li>
+            <li>Numbers and measurement</li>
+            <li>Substances, materials, objects, and equipment</li>
+          </ul>
+        </li>
+        <li><strong>Entertainment &amp; Games</strong>
+          <ul>
+            <li>Entertainment, sports, and games</li>
+          </ul>
+        </li>
+        <li><strong>Trade &amp; Money</strong>
+          <ul>
+            <li>Money and commerce</li>
+          </ul>
+        </li>
+        <li><strong>General &amp; Abstract</strong>
+          <ul>
+            <li>General and abstract terms</li>
+            <li>Movement, location, travel, and transport</li>
+            <li>Psychological actions, states, and processes</li>
+            <li>Emotional actions, states, and processes</li>
+            <li>Time</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+    <p>Many terms are borrowed from other domains, with just 39% of these having their first recorded meaning related to visual media.</p>
+    <p>Take the word <span class="chip chip--gray">draw</span>, which has the most definitions in this dataset at a whopping 157 different meanings throughout its recorded use!</p>
+  </div>
+</section>
+
+<section class="scrolly scrolly--overlay scrolly--anchor" id="word-scrolly">
+
+  <div class="scrolly__graphic" data-graphic>
+    <figure class="fig fig--wide fig--sticky" data-vis="senses-grid" data-word="draw"
+            data-vis-desc="Every recorded sense of one word on a timeline, each square a meaning coloured by its domain; the steps change the word and hold one meaning forward.">
+      <div class="fig__head fig__head--stack">
+        <h3 class="fig__title">Definitions added over time for</h3>
+        <p class="fig__sub">Hover over a block to see a recorded sense.</p>
+        <span class="fig__source">Source: Oxford English Dictionary (OED)</span>
+      </div>
+      <div class="vis-host" data-host></div>
+    </figure>
+  </div>
+
+  <div class="scrolly__steps">
+
+    <div class="step" data-word="draw" data-focus="first" data-reveal="time">
+      <p>Its earliest meaning in Old English was the physical act of pulling or dragging, as in an ox drawing a plow or drawing a man to the gallows.</p>
+    </div>
+
+    <div class="step" data-word="draw" data-domain="arts" data-focus="first-arts">
+      <p>We can also see that many of its meanings are not related to visual media at all, and the first time it was used related to the act of drawing pictures that we know of today was in the 1300s, at least a century after its first recorded use.</p>
+    </div>
+
+    <div class="step step--left" data-word="generate" data-focus="ids:1639,1641,1645,1644,1648">
+      <p>Zeroing in on <span class="chip chip--gray">generate</span>, its first use was to describe the biological process of procreation, then to describe the general art of bringing something into existence, before finding applications in math (generating geometry), money (generating profit), and eventually to describe broadly the outputs of computer programs beginning in 1949.</p>
+    </div>
+
+    <div class="step" data-word="generate">
+      <p>Feel free to try it yourself to explore the words in the dataset before we dive deeper!</p>
+    </div>
+
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="prose">
+    <p>Visualizing individual dictionary entries is neat, but what about bigger trends? To see them all at once, I&rsquo;ve lined up all the words by their first recorded appearance, arranged like a clock.</p>
+    <p>Starting from 12 o&rsquo;clock and moving clockwise, the words go from oldest to newest, with each line starting from the year when the word was first recorded; the longer the line, the longer its documented history.</p>
+  </div>
+</section>
+<!-- circle of timelines -->
+<figure class="fig fig--bleed" id="origins" data-vis="senses-rings" data-reveal
+        data-hl="arts" data-sort="first" data-controls="off"
+        data-wells="language,science,society,body,stage"
+        data-vis-desc="A dial of all the words: time runs outward from Old English at the centre to today at the rim, each spoke a word, each dash a sense, with the visual-media senses inked. A palette lets the reader mix a second domain into the picture.">
+  <div class="fig__head fig__head--left">
+    <h3 class="fig__title">Timelines of word meanings</h3>
+    <span class="fig__source">Source: Oxford English Dictionary (OED)</span>
+  </div>
+  <div class="vis-host" data-host></div>
+</figure>
+
+<section class="wrap">
+  <div class="prose">
+    <p>The dance between terms used for both <span class="chip chip--pink">visual media</span> and <span class="chip chip--orange">written language</span> shows the kin roles that visual media and language play in society as tools for communication, with 53 words in the intersection.</p>
+    <p>The next largest intersection is with <span class="chip chip--blue">science &amp; technology</span> at 44 words, with many recent senses added related to machines and computers, like <span class="chip chip--gray">trace</span> as a computing instruction and <span class="chip chip--gray">render</span> for converting browser code into a viewble format. There's also more literal borrowing, like <span class="chip chip--gray">painting</span> as filling pixels on a display screen with color.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     pt 2 - technololgical moments (camera, printing press, etc) (oed)
+     ============================================================ -->
+<section class="chapter-open" data-chapter="2">
+  <p class="section-mark section-mark--2">How do new technologies change language?</p>
+  <div class="prose">
+    <p>When major technological advancements for creating and proliferating visual media gained consumer popularity, from the printing press to photography to computers and GUIs, familiar words become repurposed for new contexts.</p>
+  </div>
+</section>
+
+<!-- the words a technology gave new meanings to, as columns -->
+<section class="scrolly scrolly--overlay scrolly--full" id="tech-scrolly">
+
+  <div class="scrolly__graphic" data-graphic>
+    <figure class="fig fig--wide fig--sticky" data-vis="senses-timeline"
+            data-techs="press|1440|Printing press|assets/printing press.png|print,copy,impression,reproduce,draught ; camera|1888|Consumer cameras|assets/camera.png|catch,snap,shoot,capture,photograph|introduced ; display|1957|Pixel displays|assets/pixel display.png|graphic,render,bitmap,scan,generate"
+            data-vis-desc="One timeline from 1100 to today, a row per word and a mark for every recorded meaning, with the visual-media ones inked; the printing press, the camera and the pixel display each stand on the year they were built.">
+      <div class="fig__head fig__head--stack">
+        <h3 class="fig__title">New meanings gained in key technological moments</h3>
+        <p class="fig__sub">Hover to see the recorded sense.</p>
+        <p class="fig__key">
+          <span class="fig__keyitem">
+            <span class="fig__keymark fig__keymark--arts"></span>a visual media sense
+          </span>
+          <span class="fig__keyitem">
+            <span class="fig__keymark fig__keymark--rest"></span>every other sense
+          </span>
+        </p>
+        <span class="fig__source">Source: Oxford English Dictionary (OED)</span>
+      </div>
+      <div class="vis-host" data-host></div>
+    </figure>
+  </div>
+
+  <div class="scrolly__steps">
+
+    <div class="step" data-open="print,impression">
+      <p>Take the printing press, built around 1440. Words associated with manually marking on paper, like <span class="chip chip--gray">print</span>, <span class="chip chip--gray">copy</span>, and <span class="chip chip--gray">impression</span>  took on new meanings as reproducing images and text became mechanized.</p>
+    </div>
+
+    <div class="step" data-open="catch,snap">
+      <p><span class="chip chip--gray">Catch</span>, <span class="chip chip--gray">snap</span>, and <span class="chip chip--gray">shoot</span> are used to refer to the act of taking a photo around 1890, gaining their first recorded senses associated with image-making.</p>
+    </div>
+
+    <div class="step" data-open="graphic,render">
+      <p>And <span class="chip chip--gray">graphic</span> and <span class="chip chip--gray">render</span> were adapted for the new age of computer images in the 1960s.</p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     pt 2 — frequency / how usage + popularity changed over time (ngrams)
+     ============================================================ -->
+<section class="chapter-open" data-chapter="3">
+  <div class="prose">
+    <p>Words change meaning on an individual level, but it doesn&rsquo;t tell us how often people actually use it. To do that, we can zoom into specific phrase patterns about images (think like mad-libs, a lot like the ones you did at the beginning of this story!) and see which were used most commonly across a corpus of millions of English books published over the last 200 years.</p>
+  </div>
+</section>
+
+<section class="scrolly scrolly--side" id="speakers-scrolly">
+
+  <div class="scrolly__graphic" data-graphic>
+    <figure class="fig fig--wide fig--sticky" data-vis="ngram-speakers"
+            data-nouns="a painting" data-year-a="1800" data-year-b="2010"
+            data-top="5"
+            data-vis-desc="A column per decade listing the commonest verbs that finish the same phrase, top one first; every verb on the board is followed by a ribbon that bends when it changes rank, inked for the verbs that lead a decade and grey for the rest. A strip of objects above it chooses which nouns the counts are taken over.">
+      <div class="fig__head fig__head--stack">
+        <h3 class="fig__title fig__title--ask">What words most frequently fill in the blank?</h3>
+        <p class="fig__sub">Select an object to view the trends for a noun. Verbs that are rank #1 at some point for that noun are color-coded.</p>
+        <span class="fig__source">Source: Google Ngrams</span>
+      </div>
+      <div class="vis-host" data-host></div>
+    </figure>
+  </div>
+
+  <div class="scrolly__steps">
+
+    <div class="step" data-nouns="a picture" data-year-a="1900" data-year-b="2010">
+      <p>The trajectory of the word <span class="chip chip--gray">take</span> marks the rise of photography and its eventual ubiquitousness, with almost double the frequency today in &ldquo;take a picture&rdquo; over &ldquo;draw a picture.&rdquo; Indeed, most of us take more pictures than draw them in our everyday lives!</p>
+    </div>
+
+    <div class="step" data-nouns="an image"
+         data-year-a="1800" data-year-b="2010">
+      <p><span class="chip chip--gray">Create</span> climbs the rankings for all of these objects, but notably, <span class="chip chip--gray">create</span> overtakes <span class="chip chip--gray">make</span> for actions associated with an "image." This reflects a shift from image-making as the physical assembly or construction of materials toward an emphasis on abstract creativity and innovation.</p>
+    </div>
+
+    <div class="step" data-nouns="an image" data-year-a="1910" data-year-b="2010">
+      <p>It’s easy to forget amidst the generative AI hype, but computers have mediated creative work since their inception. Coinciding with the emergence of computer-generated imagery (CGI) in the 1970s–90s, <span class="chip chip--gray">generate</span> became a common way to describe creating images. </p>
+      <p>
+        <span class="chip chip--gray">Produce</span> also grows in usage as optical technologies and eventually computation made creating visual media easier and near instant; images became increasingly understood as outputs of things like microscopes, cameras, MRI machines, and personal computers. </p>
+    </div>
+
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="prose">
+    <p>All together, these patterns show how image-making has evolved from the physical construction of individual, unique artworks to an increasingly mechanized process of distributing visual content. It has become highly mass-produced; made widely accessible through digital mediums; and instantaneous with developments like photography.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     pt 4 - comparing human vs. machine actors in art-related phrases (ngrams)
+     ============================================================ -->
+<section class="chapter-open" data-chapter="4">
+  <p class="section-mark section-mark--4">Who do we associate with creating?</p>
+  <div class="prose">
+    <p>Now, in another image-making revolution with the advent of generative AI products, artists have voiced increasing fear and anger about a future where the practice of art is handed over to computers, perhaps irrevocably losing part of what makes us human. Some voice the dangers of anthropomorphizing our machines by using terms we normally associate with human effort. Others are all-in, seeing automation as simply inevitable.</p>
+    <p>We can see how this conflict has played out in the past with how the proportion of subjects associated with a verb that are either human or machine have changed over time. In this chart, words are plotted left to right from mostly human to mostly machine subjects, with each word sized by its recorded frequency in that decade.</p>
+  </div>
+</section>
+
+<div class="band band--agency">
+  <figure class="fig fig--wide fig--bleed" data-vis="agency-words" data-reveal data-height="640"
+          data-vis-desc="Every verb set as a word along one scale, mostly-human subjects to the left and mostly-machine to the right; hovering a word shows the subjects themselves.">
+    <div class="fig__head">
+      <h3 class="fig__title">Proportion of verb subjects that are humans vs. machines</h3>
+    </div>
+    <p class="fig__sub">Source: Google Ngrams. Pronouns (he, she, I) count in human %.</p>
+    <div class="vis-host" data-host></div>
+  </figure>
+</div>
+
+<section class="wrap">
+  <div class="prose">
+    <p>This chart shows how these familiar verbs have taken on increasingly non-human subjects, like <span class="chip chip--machine">system</span>, <span class="chip chip--machine">model</span>, and <span class="chip chip--machine">algorithm</span>, and one could see this as a warning that machines will eventually overtake their human orchestrators. Another more optimistic perspective is that handmade, human crafts have persevered in the face of technological upheaval in the past, and AI will be no different.</p>
+    <p>Perhaps the words we use can help us think through these questions. After all, there&rsquo;s a difference between <span class="chip chip--gray">making</span> something, <span class="chip chip--gray">painting</span> something, and <span class="chip chip--gray">generating</span> something, even if the end result may look the same.</p>
+    <p>In the end, technology will not give us the answers we need to find in ourselves, like whether art is a process or a product;  what we&rsquo;re really willing to give up for the sake of efficiency; and whether creativity is a means to a finished output or something we must do for our own sake.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     footer
+     ============================================================ -->
+<footer id="backmatter">
+  <div class="prose">
+      <div class="disclosure__body">
+        <h3>Data and Methods</h3>
+        <p>In this project, I aimed to (1) trace how individual words have changed in meaning over time and (2) understand how the kinds of words we use to describe image-making today differ from the past, drawing on research and methods from linguistics, NLP, and digital humanities. Primary sources of data included the <a href="https://www.oed.com/" target="_blank" rel="noopener noreferrer">Oxford English Dictionary (OED)</a>, the <a href="https://ht.ac.uk/" target="_blank" rel="noopener noreferrer">Historical Thesaurus of English (HTE)</a>, and the <a href="https://www.english-corpora.org/coca/" target="_blank" rel="noopener noreferrer">Corpus of Contemporary American English (COCA)</a>.</p>
+        <p>A broad overview of the process:</p>
+        <ul>
+          <li>Combed through entries in the Historical Thesaurus of English manually to compile a list of ~100 terms by hand from the categories of Graphic Representation, Visual Arts, and Creation, focusing on verbs and nouns.</li>
+          <li>For terms where the visual arts sense is not rare or obsolete (82 terms), frequency data (approximate, out of a million words) for each term was manually scraped from the OED.</li>
+          <li>Word senses / multiple meanings for each term were scraped including date first recorded and last recorded, and manually tagged based on Historical Thesaurus categories to represent the domain / context it is used in and whether it is related to visual arts.</li>
+          <li>To chart frequency over time, I manually scraped raw frequency data from the OED for each term for a broad overview of term usage, then used the Google Ngrams API for specific phrase templates to measure the recorded frequency of specific verbs (e.g. <em>verb</em> an image, <em>verb</em> a picture) and preceding noun subjects (e.g. <em>noun</em> creates, <em>noun</em> generates).</li>
+        </ul>
+        <p>A limitation of this piece is that, due to data collection requiring significant manual scraping, as many platforms with language data restrict automated text scraping to prevent abuse, the collection of words used for this story was quite small.</p>
+
+        <p class="colophon">This story was created for CS&nbsp;448B: Data Visualization in Fall 2026.</p>
+
+      </div>
+
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/scrollama/3.2.0/scrollama.min.js"></script>
+<script src="js/reveal.js"></script>
+<script src="js/scroller.js"></script>
+<script src="js/scenes/senses-grid.js"></script>
+<script src="js/scenes/senses-rings.js"></script>
+<script src="js/scenes/senses-timeline.js"></script>
+<script src="js/scenes/ngram-speakers.js"></script>
+<script src="js/scenes/agency-words.js"></script>
+<script src="js/figures.js"></script>
+<script src="js/madlib.js"></script>
+</body>
+</html>

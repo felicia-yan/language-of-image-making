@@ -1,2 +1,4 @@
 # The Language of Image-Making
-CS 448B Final Project
+
+Final Project — Felicia Yan
+CS 448B, Fall 2026

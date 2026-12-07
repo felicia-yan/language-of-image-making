@@ -1,0 +1,6 @@
+# macOS folder metadata. Never wanted in the repo, and on a static host it
+# would be served publicly alongside the site.
+.DS_Store
+
+# Vercel CLI working directory
+.vercel
