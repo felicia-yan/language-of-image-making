@@ -653,11 +653,11 @@ details.disclosure[open] .disclosure__preview { display: none; }
   cursor: pointer;
   text-decoration: underline;
   text-decoration-style: dotted;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-  text-decoration-color: color-mix(in srgb, var(--ink) 55%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--ink);
 }
-.reveal:hover { text-decoration-color: var(--ink); }
+.reveal:hover { text-decoration-thickness: 3px; }
 .reveal:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* the note itself: smaller than the prose, set in the sans so it reads
