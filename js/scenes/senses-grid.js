@@ -185,7 +185,7 @@ Scenes.register("senses-grid", function (figure) {
     });
     if (held.length > 1) {
       tip.hide();
-      openPins(held);
+      openPins(held, floor);
     } else if (held.length) {
       clearPins();
       notes.append("text").attr("class", "sense-note__year")
@@ -230,9 +230,10 @@ Scenes.register("senses-grid", function (figure) {
         (Vis.DOMAIN_LABEL[m.domain] || m.domain) + '</span>';
   }
 
-  function openPins(marks) {
+  function openPins(marks, floor) {
     clearPins();
     if (!pinsEl) return;
+    pinsEl.style.top = (floor + 14) + "px";
     const box = pinsEl.getBoundingClientRect();
     const squares = g.selectAll("rect.sense-sq").nodes();
     const cards = marks.map(m => {

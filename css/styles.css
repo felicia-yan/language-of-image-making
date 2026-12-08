@@ -1288,9 +1288,7 @@ hr.divider {
   display: inline-block; margin-top: 0.5rem; padding: 0.1em 0.4em;
   border-radius: 0; color: #1a1a1a; font-size: 0.7rem;
 }
-/* a definition held open under the plot by a scrollytelling step, rather
-   than following the cursor */
-.senses-pins { position: relative; width: 100%; }
+.senses-pins { position: absolute; left: 0; right: 0; }
 .tip--pin { top: 0; min-width: 0; max-width: 12rem; }
 
 /* ---------- controls ---------- */
@@ -1785,6 +1783,7 @@ body::after {
 
 /* center chart (main vis) */
 .senses-chart {
+  position: relative;
   min-width: 0;
   width: 100%;
 }
