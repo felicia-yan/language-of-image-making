@@ -521,7 +521,7 @@ Scenes.register("agency-words", function (figure) {
       Vis.data("agency.json").then(d => {
         data = d;
         decades = (d.decades && d.decades.length) ? d.decades : null;
-        di = decades ? decades.length - 1 : null;
+        di = decades ? 0 : null;
         if (decades) {
           scrubber(wrap);
           if (hintEl) hintEl.textContent =
